@@ -1,6 +1,6 @@
 {
- "snapshot": "2026-12-01",
- "snapshotLabel": "1 Desember 2026",
+ "snapshot": "2026-12-03",
+ "snapshotLabel": "3 Desember 2026",
  "jobs": [
   {
    "bidang": "Konstruksi",
@@ -693,7 +693,8 @@
    "usia": "",
    "syarat": [
     "WAJIB berkomunikasi bahasa Jepang dengan lancar & memahami instruksi kerja, berniat bekerja jangka panjang, kerja sama tim & tekun",
-    "Preferensi tertulis (bukan syarat): pemegang SIM Jepang, berpengalaman peternakan sapi perah"
+    "Syarat kondisional tertulis: laki-laki WAJIB memiliki SIM Jepang untuk komuter — asrama khusus perempuan tersedia, tidak ada asrama laki-laki",
+    "Preferensi tertulis (bukan syarat): berpengalaman peternakan sapi perah"
    ],
    "domisili": "kokunai",
    "domLabel": "Khusus domisili Jepang (Kokunai)",
