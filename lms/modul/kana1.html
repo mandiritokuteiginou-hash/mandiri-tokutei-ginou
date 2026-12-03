@@ -36,6 +36,9 @@ body.hide-furigana rt{display:none}
 .kana-sheet{background:#fff;border-radius:18px;max-width:360px;width:100%;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center}
 .kana-stage{background:#fff;border:2px solid #7aa2e0;border-radius:8px;width:230px;height:230px;margin:4px auto}
 .kana-stage svg{width:100%;height:100%;display:block}
+.kana-stage{position:relative}
+#kana-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.kana-actions button.aktif{background:#c9a227;border-color:#c9a227;color:#14284b}
 .kana-meta{font-weight:700;color:var(--navy);margin-top:8px}
 .kana-actions{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .kana-actions button,.kana-close{border:1.5px solid #c6cede;background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;color:var(--navy);cursor:pointer}
@@ -196,6 +199,12 @@ Apapun media belajarnya, yang terpenting adalah rajin berlatih dan komitmen dala
 <li><strong>ッ (tsu kecil)</strong>: bunyi rangkap — konsonan berikutnya diucapkan dengan tekanan/ganda. Contoh: サッカー (sakkaa — sepak bola), スリッパ (surippaa — sandal), クッキー (kukkii — kukis), キャンプ (kyanpu — kemah).</li>
 </ul>
 <hr>
+<hr>
+<h3>Bagian 7B — Sokuon っ・ッ (Bunyi Berhenti Sejenak)</h3>
+<p>Huruf つ yang ditulis kecil — <strong>っ</strong> dalam hiragana dan <strong>ッ</strong> dalam katakana — disebut <strong>sokuon</strong>. Ia tidak dibaca "tsu", melainkan tanda berhenti sejenak: konsonan huruf berikutnya kita ucapkan rangkap dan sedikit tertahan. Panjangnya tetap satu ketukan, sama seperti huruf biasa.</p>
+<p>Contoh hiragana: がっこう (gakkou — sekolah), きって (kitte — perangko), ざっし (zasshi — majalah), しっかり (shikkari — dengan teguh), もっと (motto — lebih).</p>
+<p>Perhatikan bedanya: きて (kite — datang) dan きって (kitte — perangko) hanya berbeda oleh っ kecil, tetapi artinya berbeda jauh. Contoh katakana: サッカー (sakkaa — sepak bola), クッキー (kukkii — kukis), ショッピング (shoppingu — belanja).</p>
+<p>Dalam romaji, sokuon kita tulis dengan menggandakan konsonan berikutnya: gakkou, kitte, zasshi. Mari kita baca contoh-contoh di atas dengan suara lantang, dan berhenti sejenak tepat di huruf kecilnya.</p>
 <h3>Bagian 8 — Latihan Menulis Kata</h3>
 <p>Sekarang mari kita rangkai huruf menjadi kata. Tulis kata-kata berikut di buku kotak besar kita, huruf demi huruf, mengikuti urutan goresan yang benar. Kata-kata ini diambil dari lembar latihan menulis LKS kita.</p>
 <p><strong>Hiragana:</strong> こい (koi — ikan koi), あかい (akai — merah), しかく (shikaku — persegi), きそく (kisoku — aturan), いす (isu — kursi), あおい (aoi — biru), たこ (tako — gurita), たなか (Tanaka — nama), あした (ashita — besok), はたち (hatachi — usia 20 tahun), ねつ (netsu — demam/panas), いぬ (inu — anjing), とおい (tooi — jauh), やく (yaku — memanggang), わかい (wakai — muda), てらす (terasu — menerangi), まくら (makura — bantal), わに (wani — buaya), いも (imo — ubi/kentang), やかん (yakan — teko).</p>
@@ -217,8 +226,21 @@ Apapun media belajarnya, yang terpenting adalah rajin berlatih dan komitmen dala
 <div id="kuis-hasil" class="kuis-hasil" hidden></div>
 <p><strong>Kunci latihan:</strong> 1-a, 2-b, 3-c, 4-a, 5-c, 6-a, 7-c, 8-b, 9-a, 10-b</p>
 <hr>
+<hr>
+<h3>Latihan Pasangan Mirip — Jangan Tertukar</h3>
+<p>Beberapa huruf bentuknya sangat mirip dan mudah tertukar: ね・れ・わ, シ・ツ, ン・ソ, さ・ち, dan ぬ・め. Mari kita latih mata kita membedakannya — ketuk jawaban yang paling tepat, hasilnya langsung terlihat.</p>
+<ol class="latihan" id="latihan-mirip"><li>Mana huruf yang dibaca "re"?<ul class="opsi"><li>a. れ</li><li>b. ね</li><li>c. わ</li></ul></li>
+<li>Huruf ツ dibaca …<ul class="opsi"><li>a. tsu</li><li>b. shi</li><li>c. so</li></ul></li>
+<li>Mana huruf yang dibaca "n"?<ul class="opsi"><li>a. ソ</li><li>b. シ</li><li>c. ン</li></ul></li>
+<li>Huruf さ dibaca …<ul class="opsi"><li>a. chi</li><li>b. sa</li><li>c. ki</li></ul></li>
+<li>Mana huruf yang dibaca "me"?<ul class="opsi"><li>a. め</li><li>b. ぬ</li><li>c. ね</li></ul></li>
+<li>Huruf ち dibaca …<ul class="opsi"><li>a. sa</li><li>b. ra</li><li>c. chi</li></ul></li>
+<li>Mana huruf yang dibaca "wa"?<ul class="opsi"><li>a. れ</li><li>b. わ</li><li>c. ね</li></ul></li>
+<li>Huruf シ dibaca …<ul class="opsi"><li>a. tsu</li><li>b. n</li><li>c. shi</li></ul></li>
+</ol>
+<div id="mirip-hasil" class="kuis-hasil" hidden></div>
 <h3>Penutup — Fondasi Kita Sudah Diletakkan</h3>
-<p>Kita sudah mengenal tiga huruf Jepang, aturan urutan goresan, 46 hiragana, 46 katakana, tanda tenten &amp; maru, huruf kecil ゃゅょ, dan kosakata katakana dasar. Mari kita tulis ulang setiap huruf 5–10 kali di buku kotak besar, kita baca tabelnya dengan suara lantang setiap hari, dan kita lanjutkan ke Ebook Modern N5 sesudah huruf-huruf ini terasa akrab. Fondasi yang kuat membuat semua pelajaran berikutnya terasa jauh lebih ringan.</p>
+<p>Kita sudah mengenal tiga huruf Jepang, aturan urutan goresan, 46 hiragana, 46 katakana, tanda tenten &amp; maru, huruf kecil ゃゅょ, sokuon っ, kosakata katakana dasar, dan cara membedakan pasangan huruf yang mirip. Mari kita tulis ulang setiap huruf 5–10 kali di buku kotak besar, kita baca tabelnya dengan suara lantang setiap hari, dan kita lanjutkan ke Ebook Modern N5 sesudah huruf-huruf ini terasa akrab. Fondasi yang kuat membuat semua pelajaran berikutnya terasa jauh lebih ringan.</p>
 <p><em>Modul ini adalah materi suplemen belajar MTGI. Tabel huruf, jumlah goresan, dan urutan latihan mengikuti LKS Hiragana–Katakana dan lembar urutan goresan (hitsuzyun) yang dibagikan di kelas; penjelasan dan kalimat pendamping adalah karangan orisinal MTGI.</em></p>
 <p class="kana-atribusi"><em>Data urutan goresan pada modul ini bersumber dari KanjiVG (© Ulrich Apel dan kontributor), berlisensi CC BY-SA 3.0, digambar sebagai animasi oleh MTGI.</em></p>
 </main>
@@ -226,13 +248,14 @@ Apapun media belajarnya, yang terpenting adalah rajin berlatih dan komitmen dala
 <div id="kana-overlay" class="kana-overlay" hidden>
   <div class="kana-sheet">
     <button type="button" class="kana-close" id="kana-close">✕ Tutup</button>
-    <div class="kana-stage" id="kana-stage"></div>
+    <div class="kana-stage" id="kana-stage"><canvas id="kana-canvas" hidden></canvas></div>
     <div class="kana-meta"><span id="kana-nama"></span> · <span id="kana-romaji"></span> · <span id="kana-jumlah"></span></div>
     <div class="kana-actions">
       <button type="button" id="kana-replay">▶ Putar ulang goresan</button>
       <button type="button" id="kana-speak">🔊 Dengar bunyi</button>
+      <button type="button" id="kana-trace">✍ Latih menulis</button>
     </div>
-    <p class="kana-note">Mari kita ikuti urutan nomornya dan tulis di buku kotak besar kita, ya.</p>
+    <p class="kana-note" id="kana-note">Mari kita ikuti urutan nomornya dan tulis di buku kotak besar kita, ya.</p>
   </div>
 </div>
 <script>
@@ -264,6 +287,8 @@ window.KANA_STROKES = {"あ":{"r":"a","p":["M31.01,33c0.88,0.88,2.75,1.82,5.25,1
     clearInterval(animIv);
     var d = DATA[k]; if(!d) return;
     stage.innerHTML = '';
+    stage.appendChild(cv); cv.hidden = true; traceOn = false;
+    traceBtn.classList.remove('aktif'); traceBtn.textContent = '✍ Latih menulis';
     var svg = el('svg', {viewBox: '0 0 109 109', role: 'img', 'aria-label': 'Urutan goresan huruf ' + k});
     svg.appendChild(el('rect', {x: 1, y: 1, width: 107, height: 107, fill: 'none', stroke: '#c9d6f2', 'stroke-width': 1}));
     svg.appendChild(el('line', {x1: 54.5, y1: 0, x2: 54.5, y2: 109, stroke: '#dbe4f5', 'stroke-width': 1, 'stroke-dasharray': '4 3'}));
@@ -319,6 +344,93 @@ window.KANA_STROKES = {"あ":{"r":"a","p":["M31.01,33c0.88,0.88,2.75,1.82,5.25,1
   document.getElementById('kana-replay').addEventListener('click', function(){ if(cur) draw(cur); });
   document.getElementById('kana-speak').addEventListener('click', function(){ if(cur) speak(cur); });
 
+
+  /* ===== Latih menulis: telusur goresan di kanvas ===== */
+  var cv = document.getElementById('kana-canvas');
+  var traceBtn = document.getElementById('kana-trace');
+  var noteEl = document.getElementById('kana-note');
+  var NOTE_DEFAULT = noteEl.textContent;
+  var traceOn = false, tIdx = 0, tPaths = [], tDrawing = false, tPts = [];
+  function traceMsg(t){ noteEl.textContent = t; }
+  function clearCv(){ var c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); }
+  function sizeCanvas(){ var r = stage.getBoundingClientRect(); cv.width = Math.max(2, Math.round(r.width)); cv.height = Math.max(2, Math.round(r.height)); }
+  function drawTraceBase(){
+    var d = DATA[cur]; if(!d) return;
+    clearInterval(animIv);
+    stage.innerHTML = '';
+    var svg = el('svg', {viewBox: '0 0 109 109', role: 'img', 'aria-label': 'Latih menulis huruf ' + cur});
+    svg.appendChild(el('rect', {x: 1, y: 1, width: 107, height: 107, fill: 'none', stroke: '#c9d6f2', 'stroke-width': 1}));
+    svg.appendChild(el('line', {x1: 54.5, y1: 0, x2: 54.5, y2: 109, stroke: '#dbe4f5', 'stroke-width': 1, 'stroke-dasharray': '4 3'}));
+    svg.appendChild(el('line', {x1: 0, y1: 54.5, x2: 109, y2: 54.5, stroke: '#dbe4f5', 'stroke-width': 1, 'stroke-dasharray': '4 3'}));
+    var ghost = el('text', {x: 54.5, y: 56, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 88, fill: '#e9edf6'});
+    ghost.textContent = cur; svg.appendChild(ghost);
+    tPaths = [];
+    d.p.forEach(function(dp, i){
+      var p = el('path', {d: dp, fill: 'none', stroke: i === tIdx ? '#c9a227' : (i < tIdx ? '#14284b' : '#d7deee'), 'stroke-width': i === tIdx ? 5 : 4.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
+      svg.appendChild(p); tPaths.push(p);
+    });
+    stage.appendChild(svg);
+    stage.appendChild(cv);
+    sizeCanvas(); cv.hidden = false; clearCv();
+  }
+  function enterTrace(){
+    if(!cur) return;
+    traceOn = true; tIdx = 0;
+    traceBtn.classList.add('aktif'); traceBtn.textContent = '✕ Selesai menulis';
+    drawTraceBase();
+    traceMsg('Mari kita telusuri goresan nomor 1 mengikuti garis emas, ya.');
+  }
+  function exitTrace(){
+    if(!traceOn) return;
+    traceOn = false;
+    traceBtn.classList.remove('aktif'); traceBtn.textContent = '✍ Latih menulis';
+    cv.hidden = true; traceMsg(NOTE_DEFAULT);
+    if(cur) draw(cur);
+  }
+  traceBtn.addEventListener('click', function(){ if(!cur) return; if(traceOn) exitTrace(); else enterTrace(); });
+  document.getElementById('kana-replay').addEventListener('click', function(){
+    if(traceOn){ traceOn = false; traceBtn.classList.remove('aktif'); traceBtn.textContent = '✍ Latih menulis'; cv.hidden = true; traceMsg(NOTE_DEFAULT); }
+  });
+  function toVB(e){ var r = cv.getBoundingClientRect(); return [ (e.clientX - r.left) / r.width * 109, (e.clientY - r.top) / r.height * 109 ]; }
+  function cvDot(p){ var c = cv.getContext('2d'); c.fillStyle = '#14284b'; c.beginPath(); c.arc(p[0] / 109 * cv.width, p[1] / 109 * cv.height, 3, 0, 7); c.fill(); }
+  function cvSeg(p){
+    var c = cv.getContext('2d'); var q = tPts[tPts.length - 2]; if(!q) return;
+    c.strokeStyle = '#14284b'; c.lineWidth = 3.4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(q[0] / 109 * cv.width, q[1] / 109 * cv.height); c.lineTo(p[0] / 109 * cv.width, p[1] / 109 * cv.height); c.stroke();
+  }
+  cv.addEventListener('pointerdown', function(e){ if(!traceOn) return; tDrawing = true; tPts = [toVB(e)]; try{ cv.setPointerCapture(e.pointerId); }catch(err){} cvDot(tPts[0]); });
+  cv.addEventListener('pointermove', function(e){ if(!tDrawing || !traceOn) return; var p = toVB(e); tPts.push(p); cvSeg(p); });
+  cv.addEventListener('pointerup', function(){ if(!tDrawing) return; tDrawing = false; judgeTrace(); });
+  function judgeTrace(){
+    var path = tPaths[tIdx]; if(!path) return;
+    if(tPts.length < 6){ traceMsg('Goresannya terlalu pendek — mari tarik mengikuti garis emas dari awal sampai akhir.'); clearCv(); return; }
+    var L = path.getTotalLength(), N = 28, samples = [], i, pt;
+    for(i = 0; i <= N; i++){ pt = path.getPointAtLength(L * i / N); samples.push([pt.x, pt.y]); }
+    var sum = 0, ts = [];
+    tPts.forEach(function(p){
+      var best = 1e9, bi = 0;
+      samples.forEach(function(sm, si){ var dx = p[0] - sm[0], dy = p[1] - sm[1], dd = dx * dx + dy * dy; if(dd < best){ best = dd; bi = si; } });
+      sum += Math.sqrt(best); ts.push(bi / N);
+    });
+    var mean = sum / tPts.length;
+    var cover = Math.max.apply(null, ts) - Math.min.apply(null, ts);
+    if(mean <= 17 && cover >= 0.5){
+      path.setAttribute('stroke', '#14284b'); path.setAttribute('stroke-width', '4.2');
+      tIdx++; clearCv();
+      if(tIdx >= tPaths.length){
+        traceMsg('Sempurna — semua goresan huruf ' + cur + ' selesai kita telusuri. Kerja yang bagus!');
+        speak(cur);
+        setTimeout(function(){ exitTrace(); }, 1700);
+      } else {
+        tPaths[tIdx].setAttribute('stroke', '#c9a227'); tPaths[tIdx].setAttribute('stroke-width', '5');
+        traceMsg('Bagus — lanjut goresan nomor ' + (tIdx + 1) + ' mengikuti garis emas.');
+      }
+    } else {
+      traceMsg('Hampir — mari ikuti garis emasnya lebih dekat sekali lagi.');
+      clearCv();
+    }
+  }
+
   /* ===== Kuis interaktif Latihan Singkat ===== */
   var KEY = [0, 1, 2, 0, 2, 0, 2, 1, 0, 1];
   var ol = document.querySelector('ol.latihan');
@@ -354,6 +466,39 @@ window.KANA_STROKES = {"あ":{"r":"a","p":["M31.01,33c0.88,0.88,2.75,1.82,5.25,1
       });
     });
   }
+})();
+</script>
+<script>
+(function(){
+  var KEY = [0, 0, 2, 1, 0, 2, 1, 2];
+  var ol = document.getElementById('latihan-mirip');
+  var hasil = document.getElementById('mirip-hasil');
+  if(!ol || !hasil) return;
+  var terjawab = 0, skor = 0;
+  var soal = ol.querySelectorAll(':scope > li');
+  soal.forEach(function(li, qi){
+    var opsi = li.querySelectorAll('.opsi li');
+    var kunci = KEY[qi], selesai = false;
+    opsi.forEach(function(op, oi){
+      op.setAttribute('role', 'button');
+      op.addEventListener('click', function(){
+        if(selesai) return;
+        selesai = true;
+        if(oi === kunci){ op.classList.add('benar'); skor++; }
+        else { op.classList.add('salah'); opsi[kunci].classList.add('kunci'); }
+        terjawab++;
+        if(terjawab === soal.length){
+          var pesan = skor === soal.length ? 'Sempurna — tidak ada lagi huruf yang tertukar.'
+            : (skor >= 6 ? 'Bagus sekali — tinggal sedikit lagi. Mari kita perhatikan bentuk yang masih tertukar, ya.'
+            : 'Tidak apa-apa — pasangan mirip memang perlu latihan ekstra. Mari kita baca lagi tabelnya, lalu coba sekali lagi.');
+          hasil.hidden = false;
+          hasil.innerHTML = 'Skor kita: ' + skor + ' dari ' + soal.length + '. ' + pesan + ' <button type="button" id="mirip-ulang">↺ Ulangi latihan</button>';
+          try{ localStorage.setItem('mtgiLatihan:kana1-mirip', JSON.stringify({score: skor, total: soal.length, ts: Date.now()})); }catch(e){}
+          document.getElementById('mirip-ulang').addEventListener('click', function(){ location.reload(); });
+        }
+      });
+    });
+  });
 })();
 </script>
 </body></html>
