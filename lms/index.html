@@ -7,8 +7,8 @@
 <!-- JOBBOARD-01: tab Lowongan = papan lowongan publik (potret statis lowongan.json, hasil pindai kerahasiaan) -->
 <!-- JOBBOARD-02 + FORMCV-01: tombol Lihat Kyujinhyou (penampil layar penuh) & Isi Form CV pada kartu lowongan -->
 <!-- SENSEI-01: tab Sensei khusus akun staf (sumber staf-sensei/staf) -->
-<!-- NAMA-LMS-01: nama tampilan LMS = Mandiri Tokutei Ginou Indonesia -->
-<title>Mandiri Tokutei Ginou Indonesia — Semua Materi</title>
+<!-- BRAND-ACADEMY-01 (3 Des 2026): nama tampilan LMS = Mandiri Nihongo Academy, wajah Academy dari Mandiri Tokutei Ginou (menggantikan NAMA-LMS-01) -->
+<title>Mandiri Nihongo Academy — Semua Materi</title>
 <style>
 :root{--navy:#14284b;--navy2:#1f3a66;--gold:#c9a227;--gold2:#e8c95a;--bg:#eef1f8;--ink:#1d2433;--muted:#5b6577;--line:#dde3ee;--soft:#f4f7fd}
 *{box-sizing:border-box}
@@ -38,6 +38,7 @@ main{max-width:920px;margin:0 auto;padding:18px 14px 70px}
 .stat .num{font-size:1.6rem;font-weight:800;color:var(--navy)}
 .stat .lbl{color:var(--muted);font-size:.86rem}
 h2.cat{color:var(--navy);font-size:1.25rem;margin:26px 0 10px;padding-left:10px;border-left:6px solid var(--gold)}
+.brand-eyebrow{letter-spacing:.22em;font-weight:800;font-size:.72rem;color:#a07d10;margin:24px 0 2px;text-transform:uppercase}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:13px}
 .mod{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 15px 13px;box-shadow:0 3px 10px rgba(20,40,75,.05);overflow:hidden;transition:transform .15s,box-shadow .15s}
 .mod::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--navy),var(--gold))}
@@ -49,12 +50,6 @@ h2.cat{color:var(--navy);font-size:1.25rem;margin:26px 0 10px;padding-left:10px;
 /* R-4 SAMPUL VISUAL + SLOT VIDEO */
 .cover{margin:-16px -15px 12px;border-radius:18px 18px 0 0;overflow:hidden;line-height:0}
 .cover svg{width:100%;height:auto;display:block}
-.video-slot{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 13px;border:1px solid var(--gold)}
-.video-slot .vicon{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:2px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--gold2)}
-.video-slot .vt{font-weight:800;font-size:1rem;margin:0 0 2px}
-.video-slot p{margin:0;font-size:.9rem;color:#e6ebf7}
-.video-slot .vbadge{margin-left:auto;flex:0 0 auto;background:var(--gold);color:var(--navy);font-weight:800;font-size:.75rem;border-radius:999px;padding:3px 10px}
-@media(max-width:560px){.video-slot .vbadge{display:none}}
 .bar{height:12px;background:#e6ebf5;border-radius:999px;overflow:hidden;margin:6px 0 14px}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--navy),var(--gold));border-radius:999px}
 .prog-row{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
@@ -97,9 +92,9 @@ footer{max-width:920px;margin:0 auto;padding:10px 16px 50px;color:var(--muted);f
 <!-- ===== LOGIN ===== -->
 <div id="view-login">
   <div class="hero">
-    <div class="brand">Mandiri Tokutei Ginou</div>
-    <h1>Mandiri Tokutei Ginou Indonesia — Semua Materi</h1>
-    <p>Satu pintu untuk seluruh materi belajar MTGI: Bahasa Jepang N5 &amp; N4, latihan JLPT, modul SSW lima bidang, dan persiapan mensetsu. Mari kita belajar tertib, satu modul demi satu modul.</p>
+    <div class="brand">Mandiri Nihongo Academy</div>
+    <h1>Mandiri Nihongo Academy — Semua Materi</h1>
+    <p>Satu pintu untuk seluruh materi belajar Mandiri Nihongo Academy, wajah belajar dari Mandiri Tokutei Ginou: Bahasa Jepang N5 &amp; N4, latihan JLPT, modul SSW lima bidang, dan persiapan mensetsu. Mari kita belajar tertib, satu modul demi satu modul.</p>
   </div>
   <div class="login-card" id="login-form-box">
     <h2>Masuk</h2>
@@ -137,7 +132,7 @@ footer{max-width:920px;margin:0 auto;padding:10px 16px 50px;color:var(--muted);f
 <!-- ===== APLIKASI ===== -->
 <div id="view-app" class="hidden">
   <div class="topbar">
-    <div class="who">🎓 Mandiri Tokutei Ginou Indonesia · <span id="who-name"></span></div>
+    <div class="who">🎓 Mandiri Nihongo Academy · <span id="who-name"></span></div>
     <div class="tabs">
       <button data-tab="dash" class="active">Dashboard</button>
       <button data-tab="lib">Perpustakaan</button>
@@ -463,7 +458,7 @@ async function jobsFetch(){
 function renderJobs(fromFetch){
   const el = document.getElementById('tab-jobs'); if(!el) return;
   if(!__jobsData && !fromFetch) jobsFetch();
-  let h = '<h2 class="cat">Lowongan Kerja di Jepang</h2>';
+  let h = '<p class="brand-eyebrow">Mandiri Career</p><h2 class="cat" style="margin-top:2px">Lowongan Kerja di Jepang</h2>';
   h += '<div class="prog-row"><div class="t">Mari kita lihat lowongan yang sedang terbuka</div><p>Di bawah ini daftar lowongan publik yang tersedia saat ini. Gaji yang tampil adalah gaji pokok per bulan sesuai sumber lowongan. Syarat yang tertulis adalah syarat resmi lowongan — mari kita periksa dengan teliti bidang, bahasa, dan domisili kita sebelum berminat.</p></div>';
   if(!__jobsData){
     h += '<div class="prog-row"><p>' + (__jobsFetching ? 'Memuat daftar lowongan… mari kita tunggu sebentar.' : 'Daftar lowongan belum dapat dimuat. Mari kita coba lagi nanti.') + '</p></div>';
@@ -611,11 +606,6 @@ function coverHTML(m){
     + '<text x="338" y="98" font-family="sans-serif" font-size="62" font-weight="800" fill="#ffffff" opacity="0.92" text-anchor="middle">' + s.g + '</text>'
     + '</svg></div>';
 }
-function videoSlotHTML(cat){
-  return '<div class="video-slot"><div class="vicon">▶</div><div><p class="vt">Video Pembelajaran — ' + cat + '</p>'
-    + '<p>Video menyusul — video pembelajaran untuk level ini sedang kami siapkan bersama para Sensei. Sambil menunggu, mari kita pelajari modul tertulis di bawah ini terlebih dahulu; materinya sudah lengkap untuk belajar mandiri.</p></div>'
-    + '<span class="vbadge">MENYUSUL</span></div>';
-}
 function moduleCard(m){
   const done = !!store.doneModules[m.id];
   return '<article class="mod" data-mid="' + m.id + '">' + coverHTML(m) + '<h3>' + m.title + '</h3><p>' + m.desc + '</p><div class="row">'
@@ -686,7 +676,7 @@ function renderLib(){
   CATS.forEach(c=>{
     const items = META.filter(m=>m.cat===c);
     if(!items.length) return;
-    h += '<h2 class="cat">' + c + ' (' + items.length + ' modul)</h2>' + videoSlotHTML(c) + '<div class="grid">' + items.map(moduleCard).join('') + '</div>';
+    h += '<h2 class="cat">' + c + ' (' + items.length + ' modul)</h2>' + '<div class="grid">' + items.map(moduleCard).join('') + '</div>';
   });
   document.getElementById('tab-lib').innerHTML = h;
   const inp = document.getElementById('lib-search');
@@ -877,12 +867,12 @@ function printRaport(){
   const last = hist[hist.length - 1];
   const rows = hist.map((x, i)=>'<tr><td>' + (i + 1) + '</td><td>' + x.tanggal + '</td><td>' + x.level + '</td><td>' + x.benar + '/' + x.total + '</td><td>' + x.tulis.b + '/' + x.tulis.t + '</td><td>' + x.dengar.b + '/' + x.dengar.t + '</td></tr>').join('');
   const doneCount = META.filter(m=>store.doneModules[m.id]).length;
-  const doc = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Raport Mandiri Tokutei Ginou Indonesia — ' + user + '</title><style>body{font-family:system-ui,sans-serif;color:#1d2433;padding:28px}h1{color:#14284b}table{border-collapse:collapse;width:100%}th{background:#14284b;color:#fff;padding:7px 9px;text-align:left}td{border:1px solid #dde3ee;padding:6px 9px}.brand{color:#c9a227;font-weight:800;letter-spacing:.18em}</style></head><body>'
-    + '<div class="brand">MANDIRI TOKUTEI GINOU INDONESIA</div><h1>Raport Belajar Mandiri Tokutei Ginou Indonesia</h1>'
+  const doc = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Raport Mandiri Nihongo Academy — ' + user + '</title><style>body{font-family:system-ui,sans-serif;color:#1d2433;padding:28px}h1{color:#14284b}table{border-collapse:collapse;width:100%}th{background:#14284b;color:#fff;padding:7px 9px;text-align:left}td{border:1px solid #dde3ee;padding:6px 9px}.brand{color:#c9a227;font-weight:800;letter-spacing:.18em}</style></head><body>'
+    + '<div class="brand">MANDIRI NIHONGO ACADEMY</div><h1>Raport Belajar Mandiri Nihongo Academy</h1>'
     + '<p>Nama: <strong>' + user + '</strong> · Modul selesai: <strong>' + doneCount + ' / ' + META.length + '</strong> · Kartu N5 dikuasai: <strong>' + ebookDone('mtgiN5ProgressV5') + ' / 500</strong> · Kartu N4 dikuasai: <strong>' + ebookDone('mtgiN4ProgressV1') + ' / 500</strong></p>'
     + '<h2>Riwayat Simulasi JLPT</h2><table><thead><tr><th>No</th><th>Tanggal</th><th>Level</th><th>Skor</th><th>Tulis</th><th>Menyimak</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + '<p>Simulasi terakhir: level ' + last.level + ' — ' + last.benar + '/' + last.total + ' tepat. Mari kita jaga ritme latihan sampai hari ujian.</p>'
-    + '<p style="color:#5b6577">Dokumen ini diterbitkan dari Mandiri Tokutei Ginou Indonesia pada perangkat siswa.</p></body></html>';
+    + '<p style="color:#5b6577">Dokumen ini diterbitkan dari Mandiri Nihongo Academy pada perangkat siswa.</p></body></html>';
   if(blobUrl) URL.revokeObjectURL(blobUrl);
   blobUrl = URL.createObjectURL(new Blob([doc], {type:'text/html'}));
   const fr = document.getElementById('ov-frame');
