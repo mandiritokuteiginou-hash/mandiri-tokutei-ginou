@@ -849,6 +849,33 @@
    "free": false,
    "kyujin": "kyujin/k51.png",
    "poster": "poster/p51.png"
+  },
+  {
+   "bidang": "Penerbangan",
+   "posisi": "Ground Staff Bandara Narita",
+   "lokasi": "Chiba — Bandara Narita",
+   "gaji": 225000,
+   "gajiLabel": "¥225.000/bln",
+   "kuota": "Beberapa orang",
+   "visa": "Gijinkoku",
+   "bahasa": "JLPT N2",
+   "ssw": "Tidak disyaratkan",
+   "usia": "",
+   "syarat": [
+    "JLPT N2 WAJIB (mampu melayani pelanggan dengan sopan)",
+    "TOEIC 600+ WAJIB",
+    "PC dasar (pencarian & input bahasa Inggris) WAJIB",
+    "wajib bisa shift sore 13.00–22.00",
+    "Bahasa Mandarin nilai tambah （尚可）, bukan syarat",
+    "paspor, medical check-up & biaya hidup ditanggung sendiri",
+    "tiket pesawat & biaya visa ditanggung perusahaan",
+    "mulai kerja Maret 2027"
+   ],
+   "domisili": "keduanya",
+   "domLabel": "Bisa dari Indonesia & domisili Jepang",
+   "free": false,
+   "kyujin": "kyujin/k52.png",
+   "poster": "poster/p52.png"
   }
  ]
 }
