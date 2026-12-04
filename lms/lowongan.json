@@ -196,26 +196,6 @@
   },
   {
    "bidang": "Konstruksi",
-   "posisi": "Pekerja Konstruksi (Waterproofing)",
-   "lokasi": "Saitama — Tokorozawa-shi",
-   "gaji": 250000,
-   "gajiLabel": "¥250.000/bln",
-   "kuota": "2",
-   "visa": "Tokutei Ginou 1",
-   "bahasa": "JLPT N4",
-   "ssw": "Konstruksi",
-   "usia": "21–35",
-   "syarat": [
-    "Laki-laki"
-   ],
-   "domisili": "kokunai",
-   "domLabel": "Khusus domisili Jepang (Kokunai)",
-   "free": true,
-   "kyujin": "kyujin/k49.png",
-   "poster": "poster/p49.png"
-  },
-  {
-   "bidang": "Konstruksi",
    "posisi": "Pekerja Konstruksi Kedap Air (Bousui/Yanefuki)",
    "lokasi": "Tokyo — Higashikurume-shi",
    "gaji": 250000,
