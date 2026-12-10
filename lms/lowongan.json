@@ -1,6 +1,6 @@
 {
  "snapshot": "2026-12-04",
- "snapshotLabel": "10 Desember 2026",
+ "snapshotLabel": "11 Desember 2026",
  "jobs": [
   {
    "bidang": "Konstruksi",
@@ -21,7 +21,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k02.png",
-   "poster": "poster/p02.png"
+   "poster": "poster/p02.png",
+   "thumb": "poster/t02.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -42,7 +43,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k03.png",
-   "poster": "poster/p03.png"
+   "poster": "poster/p03.png",
+   "thumb": "poster/t03.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -64,7 +66,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k04.png",
-   "poster": "poster/p04.png"
+   "poster": "poster/p04.png",
+   "thumb": "poster/t04.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -87,7 +90,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k44.png",
-   "poster": "poster/p44.png"
+   "poster": "poster/p44.png",
+   "thumb": "poster/t44.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -109,7 +113,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k47.png",
-   "poster": "poster/p47.png"
+   "poster": "poster/p47.png",
+   "thumb": "poster/t47.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -130,7 +135,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k48.png",
-   "poster": "poster/p48.png"
+   "poster": "poster/p48.png",
+   "thumb": "poster/t48.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -151,7 +157,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k41.png",
-   "poster": "poster/p41.png"
+   "poster": "poster/p41.png",
+   "thumb": "poster/t41.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -172,7 +179,8 @@
    "domLabel": "Bisa dilamar dari Indonesia (Kokugai)",
    "free": false,
    "kyujin": "kyujin/k06.png",
-   "poster": "poster/p06.png"
+   "poster": "poster/p06.png",
+   "thumb": "poster/t06.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -192,7 +200,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k36.png",
-   "poster": "poster/p36.png"
+   "poster": "poster/p36.png",
+   "thumb": "poster/t36.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -214,7 +223,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k40.png",
-   "poster": "poster/p40.png"
+   "poster": "poster/p40.png",
+   "thumb": "poster/t40.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -236,7 +246,8 @@
    "domLabel": "Bisa dilamar dari Indonesia (Kokugai)",
    "free": false,
    "kyujin": "kyujin/k07.png",
-   "poster": "poster/p07.png"
+   "poster": "poster/p07.png",
+   "thumb": "poster/t07.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -257,7 +268,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k08.png",
-   "poster": "poster/p08.png"
+   "poster": "poster/p08.png",
+   "thumb": "poster/t08.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -279,7 +291,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k09.png",
-   "poster": "poster/p09.png"
+   "poster": "poster/p09.png",
+   "thumb": "poster/t09.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -300,7 +313,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k10.png",
-   "poster": "poster/p10.png"
+   "poster": "poster/p10.png",
+   "thumb": "poster/t10.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -320,7 +334,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k38.png",
-   "poster": "poster/p38.png"
+   "poster": "poster/p38.png",
+   "thumb": "poster/t38.webp"
   },
   {
    "bidang": "Konstruksi",
@@ -341,7 +356,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k37.png",
-   "poster": "poster/p37.png"
+   "poster": "poster/p37.png",
+   "thumb": "poster/t37.webp"
   },
   {
    "bidang": "Restoran",
@@ -361,7 +377,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k13.png",
-   "poster": "poster/p13.png"
+   "poster": "poster/p13.png",
+   "thumb": "poster/t13.webp"
   },
   {
    "bidang": "Restoran",
@@ -381,7 +398,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k14.png",
-   "poster": "poster/p14.png"
+   "poster": "poster/p14.png",
+   "thumb": "poster/t14.webp"
   },
   {
    "bidang": "Restoran",
@@ -404,7 +422,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k15.png",
-   "poster": "poster/p15.png"
+   "poster": "poster/p15.png",
+   "thumb": "poster/t15.webp"
   },
   {
    "bidang": "Restoran",
@@ -428,7 +447,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k16.png",
-   "poster": "poster/p16.png"
+   "poster": "poster/p16.png",
+   "thumb": "poster/t16.webp"
   },
   {
    "bidang": "Restoran",
@@ -450,7 +470,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k17.png",
-   "poster": "poster/p17.png"
+   "poster": "poster/p17.png",
+   "thumb": "poster/t17.webp"
   },
   {
    "bidang": "Restoran",
@@ -470,7 +491,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k18.png",
-   "poster": "poster/p18.png"
+   "poster": "poster/p18.png",
+   "thumb": "poster/t18.webp"
   },
   {
    "bidang": "Restoran",
@@ -490,7 +512,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k19.png",
-   "poster": "poster/p19.png"
+   "poster": "poster/p19.png",
+   "thumb": "poster/t19.webp"
   },
   {
    "bidang": "Restoran",
@@ -510,7 +533,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k20.png",
-   "poster": "poster/p20.png"
+   "poster": "poster/p20.png",
+   "thumb": "poster/t20.webp"
   },
   {
    "bidang": "Restoran",
@@ -530,7 +554,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k21.png",
-   "poster": "poster/p21.png"
+   "poster": "poster/p21.png",
+   "thumb": "poster/t21.webp"
   },
   {
    "bidang": "Restoran",
@@ -555,7 +580,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k22.png",
-   "poster": "poster/p22.png"
+   "poster": "poster/p22.png",
+   "thumb": "poster/t22.webp"
   },
   {
    "bidang": "Restoran",
@@ -578,7 +604,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k50.png",
-   "poster": "poster/p50.png"
+   "poster": "poster/p50.png",
+   "thumb": "poster/t50.webp"
   },
   {
    "bidang": "Kaigo",
@@ -600,7 +627,8 @@
    "domLabel": "Bisa dari Indonesia & domisili Jepang",
    "free": false,
    "kyujin": "kyujin/k23.png",
-   "poster": "poster/p23.png"
+   "poster": "poster/p23.png",
+   "thumb": "poster/t23.webp"
   },
   {
    "bidang": "Kaigo",
@@ -620,7 +648,8 @@
    "domLabel": "Bisa dilamar dari Indonesia (Kokugai)",
    "free": false,
    "kyujin": "kyujin/k24.png",
-   "poster": "poster/p24.png"
+   "poster": "poster/p24.png",
+   "thumb": "poster/t24.webp"
   },
   {
    "bidang": "Kaigo",
@@ -640,7 +669,8 @@
    "domLabel": "Bisa dari Indonesia & domisili Jepang",
    "free": false,
    "kyujin": "kyujin/k25.png",
-   "poster": "poster/p25.png"
+   "poster": "poster/p25.png",
+   "thumb": "poster/t25.webp"
   },
   {
    "bidang": "Perhotelan",
@@ -658,7 +688,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k26.png",
-   "poster": "poster/p26.png"
+   "poster": "poster/p26.png",
+   "thumb": "poster/t26.webp"
   },
   {
    "bidang": "Pertanian",
@@ -680,7 +711,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k27.png",
-   "poster": "poster/p27.png"
+   "poster": "poster/p27.png",
+   "thumb": "poster/t27.webp"
   },
   {
    "bidang": "Pertanian",
@@ -701,7 +733,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k43.png",
-   "poster": "poster/p43.png"
+   "poster": "poster/p43.png",
+   "thumb": "poster/t43.webp"
   },
   {
    "bidang": "Manufaktur Produk Industri",
@@ -721,7 +754,8 @@
    "domLabel": "Bisa dilamar dari Indonesia (Kokugai)",
    "free": false,
    "kyujin": "kyujin/k29.png",
-   "poster": "poster/p29.png"
+   "poster": "poster/p29.png",
+   "thumb": "poster/t29.webp"
   },
   {
    "bidang": "Manufaktur Produk Industri",
@@ -741,7 +775,8 @@
    "domLabel": "Bisa dilamar dari Indonesia (Kokugai)",
    "free": false,
    "kyujin": "kyujin/k30.png",
-   "poster": "poster/p30.png"
+   "poster": "poster/p30.png",
+   "thumb": "poster/t30.webp"
   },
   {
    "bidang": "Manufaktur Produk Industri",
@@ -765,7 +800,8 @@
    "domLabel": "Bisa dari Indonesia & domisili Jepang",
    "free": false,
    "kyujin": "kyujin/k31.png",
-   "poster": "poster/p31.png"
+   "poster": "poster/p31.png",
+   "thumb": "poster/t31.webp"
   },
   {
    "bidang": "Manufaktur Makanan & Minuman",
@@ -787,7 +823,8 @@
    "domLabel": "Bisa dilamar dari Indonesia (Kokugai)",
    "free": false,
    "kyujin": "kyujin/k32.png",
-   "poster": "poster/p32.png"
+   "poster": "poster/p32.png",
+   "thumb": "poster/t32.webp"
   },
   {
    "bidang": "Transportasi Darat",
@@ -807,7 +844,8 @@
    "domLabel": "Khusus domisili Jepang (Kokunai)",
    "free": true,
    "kyujin": "kyujin/k33.png",
-   "poster": "poster/p33.png"
+   "poster": "poster/p33.png",
+   "thumb": "poster/t33.webp"
   },
   {
    "bidang": "Penerbangan",
@@ -834,7 +872,8 @@
    "domLabel": "Bisa dari Indonesia & domisili Jepang",
    "free": false,
    "kyujin": "kyujin/k52.png",
-   "poster": "poster/p52.png"
+   "poster": "poster/p52.png",
+   "thumb": "poster/t52.webp"
   }
  ]
 }
