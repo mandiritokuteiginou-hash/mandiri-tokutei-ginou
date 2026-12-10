@@ -90,7 +90,7 @@ footer{max-width:920px;margin:0 auto;padding:10px 16px 50px;color:var(--muted);f
 .job-btn{display:inline-block;padding:9px 14px;border-radius:10px;border:1px solid #b98a1c;background:#fdf6e0;color:#6b4e00;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
 .job-btn:hover{background:#f7e8bd}
 .job-flex{display:flex;gap:14px;align-items:flex-start;margin-top:10px}
-.job-poster{width:150px;height:auto;display:block;border-radius:10px;cursor:zoom-in;border:1px solid var(--line);flex:none}
+.job-poster{width:150px;height:auto;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:10px;cursor:zoom-in;border:1px solid var(--line);flex:none}
 .job-isi{flex:1;min-width:0}
 @media(max-width:640px){.job-flex{flex-direction:column}}
 #kyujin-viewer{position:fixed;inset:0;background:rgba(10,14,24,.94);z-index:9999;display:flex;flex-direction:column}
@@ -470,7 +470,8 @@ async function jobsFetch(){
   try{ const r = await fetch('lowongan.json', { cache: 'no-cache' }); if(r.ok){ __jobsData = await r.json(); } }catch(e){}
   __jobsFetching = false; renderJobs(true);
 }
-function jobThumb(p){ return p ? p.replace(/\/p(\d+)\.png$/, '/t$1.jpg') : p; }
+/* PWA-F1-04: thumbnail WebP ringan (field thumb di lowongan.json) + dimensi tetap */
+function jobThumb(p){ return p ? p.replace(/\/p(\d+)\.png$/, '/t$1.webp') : p; }
 function renderJobs(fromFetch){
   const el = document.getElementById('tab-jobs'); if(!el) return;
   if(!__jobsData && !fromFetch) jobsFetch();
@@ -498,7 +499,7 @@ function renderJobs(fromFetch){
     if(j.bidang !== lastBidang){ lastBidang = j.bidang; h += '<h2 class="cat">' + lbEsc(j.bidang) + '</h2>'; }
     h += '<div class="prog-row"><div class="t">' + lbEsc(j.posisi) + '</div>'
       + '<div class="job-flex">'
-      + (j.poster ? '<img class="job-poster" src="' + lbEsc(jobThumb(j.poster)) + '" data-full="' + lbEsc(j.poster) + '" onerror="this.onerror=null;this.src=this.dataset.full" alt="Poster lowongan ' + lbEsc(j.posisi) + '" loading="lazy" decoding="async" onclick="openPoster(' + ji + ')">' : '')
+      + (j.poster ? '<img class="job-poster" src="' + lbEsc(j.thumb || jobThumb(j.poster)) + '" data-full="' + lbEsc(j.poster) + '" width="150" height="188" onerror="this.onerror=null;this.src=this.dataset.full" alt="Poster lowongan ' + lbEsc(j.posisi) + '" loading="lazy" decoding="async" onclick="openPoster(' + ji + ')">' : '')
       + '<div class="job-isi">'
       + '<p>📍 ' + lbEsc(j.lokasi) + ' · 💴 Gaji pokok ' + lbEsc(j.gajiLabel) + (j.kuota ? ' · 👥 Kuota ' + lbEsc(j.kuota) + ' orang' : '') + '<br>'
       + '🛂 ' + lbEsc(j.visa) + ' · 🗣️ Bahasa: ' + lbEsc(j.bahasa) + ' · 🛠️ SSW: ' + lbEsc(j.ssw) + (j.usia ? ' · 🎂 Usia: ' + lbEsc(j.usia) : '') + '<br>'
