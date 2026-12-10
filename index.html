@@ -7,10 +7,19 @@
 <meta name="description" content="Mandiri Tokutei Ginou (MTGI) adalah Lembaga Persiapan Bahasa & Kerja Jalur Mandiri — 100% Online: Kelas Online Bahasa Jepang (JLPT N5–N3 & SSW) dari 0, persiapan rirekisho, job matching, dan pendampingan sampai kerja ke Jepang.">
 <link rel="canonical" href="https://mandiritokuteiginou.com/">
 <meta name="theme-color" content="#0a1633">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<!-- PWA-F1-01: identitas install PWA — manifest tertaut; tanpa service worker (F1-02) -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MTGI">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<script>
+/* Teruskan sesi masuk LMS: tautan verifikasi email Supabase dapat mendarat di beranda dengan token pada hash URL — kirim ke /lms/ agar sesi dikenali aplikasi LMS. */
+if (location.hash && location.hash.indexOf('access_token=') >= 0) { location.replace('/lms/' + location.hash); }
+</script>
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
@@ -270,6 +279,7 @@
       <nav class="main-nav" aria-label="Navigasi utama">
         <a href="#beranda">Beranda</a>
         <a href="#kelas">Kelas</a>
+        <a href="/lms/">📖 LMS / Materi Belajar</a>
         <a href="#program">Program</a>
         <a href="#trial">Trial Gratis</a>
         <a href="#lowongan">Lowongan</a>
@@ -291,7 +301,12 @@
       <p class="tagline">Persiapan belajar dari 0 sampai kerja ke Jepang — melalui jalur mandiri/perseorangan, dengan pendampingan di setiap langkahnya.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSePqIBlWT_y5BMZ802ksCIXH6iW2Xu12MUIvQESArgYk7P8sw/viewform" target="_blank" rel="noopener">🎁 Daftar KELAS GRATIS 1 Minggu</a>
-        <a class="btn btn-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSciHXEBvXaQzPP0ficRnlu2JCFWKnTGiZs-IO-XYM8obsw4eA/viewform" target="_blank" rel="noopener">📝 Form Lamaran Kerja Jepang</a>
+        <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSd_74u6ko2Cu_LRXmMDx7q7XaOPQ8ou50NCxJ02pa7EtwE-Pw/viewform" target="_blank" rel="noopener">
+          <span class="icon">🎓</span>
+          <span class="txt"><span class="t">Daftar Kelas Reguler Batch 1</span><span class="s">Kelas N5 mulai Senin, 30 November 2026 — promo Rp250 ribu/bulan tanpa batas pendaftar s.d. 30 November 2026</span></span>
+          <span class="arrow">➜</span>
+        </a>
+        <a class="btn btn-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSdQUKLzcwfdeVuPJAjy90qoM1Zt0q_mLOA35_7U6TxFyfku4w/viewform" target="_blank" rel="noopener">📝 Form CV</a>
       </div>
       <div class="divider"></div>
     </section>
@@ -330,7 +345,7 @@
     <section id="kelas">
       <p class="kicker">Kelas Online Bahasa Jepang</p>
       <h2>Belajar dari 0, <span class="gold">Live via Zoom</span></h2>
-      <p class="lead">Kelas Online Bahasa Jepang MTGI berjalan <strong>live via Zoom</strong>, <strong>Senin–Jumat dengan 3x pertemuan per minggu</strong>, pukul <strong>18.30–20.00 WIB</strong>. Tersedia empat program:</p>
+      <p class="lead">Kelas Online Bahasa Jepang MTGI berjalan <strong>live via Zoom</strong>, <strong>Senin–Jumat dengan 3x pertemuan per minggu</strong>, pukul <strong>19.00–20.30 WIB</strong>. Tersedia empat program:</p>
       <div class="grid grid-4">
         <div class="card"><div class="icon">🌱</div><h3>JLPT N5</h3><p>Fondasi bahasa Jepang dari nol untuk pemula.</p></div>
         <div class="card"><div class="icon">📚</div><h3>JLPT N4</h3><p>Lanjutan menuju level dasar-menengah JLPT N4.</p></div>
@@ -346,12 +361,22 @@
         </div>
       </div>
 
+      <!-- LMS-LINK-01: tautan LMS dari homepage (nav + kartu di seksi Kelas) -->
+      <!-- BRAND-ACADEMY-01 (3 Des 2026): nama tampilan LMS menjadi Mandiri Nihongo Academy, wajah Academy -->
+      <div class="callout">
+        <p class="big">📖 Mandiri Nihongo Academy — RUANG BELAJAR ONLINE KITA</p>
+        <p>Sudah terdaftar di kelas MTGI? Mari lanjutkan belajar kita di <strong>Mandiri Nihongo Academy</strong>: ebook JLPT N5 &amp; N4, flashcard kanji, latihan soal per bab, materi SSW, dan peringkat mingguan — semua bisa kita pelajari kapan saja. Masuk dengan <strong>email yang terdaftar</strong> di Form Pendaftaran Kelas.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/lms/">📖 Buka Mandiri Nihongo Academy</a>
+        </div>
+      </div>
+
       <div class="grid grid-2" style="margin-top:22px">
         <div class="card">
           <h3>📅 Batch 1 &amp; Biaya</h3>
-          <p><strong>Batch 1 mulai Senin, 4 Januari 2027.</strong></p>
+          <p><strong>Batch 1: N5 mulai Senin, 30 November 2026; N4, N3 &amp; SSW mulai Senin, 4 Januari 2027.</strong></p>
           <p class="price">Rp250 ribu<span style="font-size:14px">/bulan</span></p>
-          <p>Harga promo khusus untuk <strong>25 pendaftar pertama</strong>.</p>
+          <p>Harga promo khusus untuk <strong>tanpa batas pendaftar</strong> (berlaku s.d. Senin, 30 November 2026).</p>
         </div>
         <div class="card">
           <h3>✨ Benefit Peserta</h3>
@@ -371,22 +396,22 @@
     <section id="trial">
       <p class="kicker">Trial &amp; Kelas Gratis</p>
       <h2>Coba Dulu di <span class="gold">Kelas Gratis 1 Minggu</span></h2>
-      <p class="lead">Kelas Gratis 1 Minggu adalah kelas perkenalan (Trial) MTGI: <strong>tanpa biaya</strong>, <strong>live via Zoom</strong>, dan dirancang <strong>dari 0 untuk pemula</strong>. Gelombang terdekat berjalan <strong>Senin–Sabtu, 16–21 November 2026</strong> — 6 pertemuan, pukul <strong>18.30–20.00 WIB</strong>.</p>
+      <p class="lead">Kelas Gratis 1 Minggu adalah kelas perkenalan (Trial) MTGI: <strong>tanpa biaya</strong>, <strong>live via Zoom</strong>, dan dirancang <strong>dari 0 untuk pemula</strong>. Gelombang terdekat berjalan <strong>Senin–Sabtu, 16–21 November 2026</strong> — 6 pertemuan, pukul <strong>19.00–20.30 WIB</strong>.</p>
       <div class="grid grid-3">
         <div class="card">
-          <div class="icon">👋</div>
-          <h3>Hari 1–2 — Aisatsu &amp; Perkenalan</h3>
-          <p>Sapaan (aisatsu) lengkap, termasuk sapaan di situasi kerja, lalu perkenalan diri (jikoshoukai) utuh dengan tanya-jawab perkenalan.</p>
+          <div class="icon">🌙</div>
+          <h3>Setiap Malam 19.00 WIB</h3>
+          <p>Kelas Gratis berjalan setiap malam pukul 19.00–20.30 WIB. Pilih kelas sesuai level — Senin · Rabu · Jumat: <strong>Kelas N5 &amp; Pemula</strong>.</p>
         </div>
         <div class="card">
-          <div class="icon">あ</div>
-          <h3>Hari 3–4 — Hiragana</h3>
-          <p>Membaca dan menulis hiragana secara runtut: bagian pertama a–na, lalu ha–wa + ん — genap 46 huruf hiragana.</p>
+          <div class="icon">🎓</div>
+          <h3>Selasa · Kamis · Sabtu</h3>
+          <p><strong>Kelas N4/N3 + pengenalan SSW</strong> — untuk yang sudah punya dasar dan ingin naik level sekaligus mengenal ujian keterampilan Tokutei Ginou.</p>
         </div>
         <div class="card">
-          <div class="icon">ア</div>
-          <h3>Hari 5–6 — Katakana</h3>
-          <p>Katakana lewat kata-kata serapan yang sudah akrab, ditutup dengan menulis nama sendiri dalam katakana.</p>
+          <div class="icon">🌱</div>
+          <h3>Belum Tahu Level?</h3>
+          <p>Mulai dari <strong>Kelas N5</strong> — dirancang dari 0 untuk pemula, belum pernah belajar bahasa Jepang pun bisa ikut.</p>
         </div>
       </div>
       <div class="grid grid-2">
@@ -394,15 +419,15 @@
           <h3>📅 Jadwal &amp; Format</h3>
           <ul class="ticks">
             <li>Senin–Sabtu, 16–21 November 2026 (6 pertemuan)</li>
-            <li>Live via Zoom, pukul 18.30–20.00 WIB (90 menit per pertemuan)</li>
+            <li>Live via Zoom, pukul 19.00–20.30 WIB (90 menit per pertemuan)</li>
             <li>Materi berdasarkan Irodori Starter + Minna no Nihongo Bab 1–3, disederhanakan secara orisinal oleh MTGI</li>
             <li>Untuk pemula dari 0 — belum pernah belajar bahasa Jepang pun bisa ikut</li>
           </ul>
         </div>
         <div class="card">
           <h3>➡️ Setelah Kelas Gratis</h3>
-          <p>Rasakan dulu cara belajar dan suasana kelasnya selama satu minggu. Setelah itu, perjalanan belajar bisa dilanjutkan ke <strong>Batch 1 yang mulai Senin, 4 Januari 2027</strong> — lihat pilihan program per level di bagian <a href="#program" style="color:var(--gold-light)">Program</a>.</p>
-          <p>Promo Batch 1: <strong>Rp250 ribu/bulan</strong> khusus <strong>25 pendaftar pertama</strong>.</p>
+          <p>Rasakan dulu cara belajar dan suasana kelasnya selama satu minggu. Setelah itu, perjalanan belajar bisa dilanjutkan ke <strong>Batch 1 — N5 mulai Senin, 30 November 2026; N4, N3 &amp; SSW mulai Senin, 4 Januari 2027</strong> — lihat pilihan program per level di bagian <a href="#program" style="color:var(--gold-light)">Program</a>.</p>
+          <p>Promo Batch 1: <strong>Rp250 ribu/bulan</strong> khusus <strong>tanpa batas pendaftar</strong> (berlaku s.d. Senin, 30 November 2026).</p>
         </div>
       </div>
       <div class="callout">
@@ -419,7 +444,7 @@
     <section id="program">
       <p class="kicker">Program Kelas</p>
       <h2>Pilih Program <span class="gold">Sesuai Levelmu</span></h2>
-      <p class="lead">Semua program berjalan <strong>live via Zoom</strong>, <strong>Senin–Jumat dengan 3x pertemuan per minggu</strong>, pukul <strong>18.30–20.00 WIB</strong>. <strong>Batch 1 mulai Senin, 4 Januari 2027</strong> — promo <strong>Rp250 ribu/bulan</strong> khusus <strong>25 pendaftar pertama</strong>. Materi kelas adalah ringkasan &amp; latihan orisinal MTGI berdasarkan acuan resmi berikut.</p>
+      <p class="lead">Semua program berjalan <strong>live via Zoom</strong>, <strong>Senin–Jumat dengan 3x pertemuan per minggu</strong>, pukul <strong>19.00–20.30 WIB</strong>. <strong>Batch 1: N5 mulai Senin, 30 November 2026; N4, N3 &amp; SSW mulai Senin, 4 Januari 2027</strong> — promo <strong>Rp250 ribu/bulan</strong> khusus <strong>tanpa batas pendaftar</strong> (berlaku s.d. Senin, 30 November 2026). Materi kelas adalah ringkasan &amp; latihan orisinal MTGI berdasarkan acuan resmi berikut.</p>
       <div class="grid grid-2">
         <div class="card">
           <div class="icon">🌱</div>
@@ -483,7 +508,7 @@
     <section id="layanan">
       <p class="kicker">Layanan Pendukung</p>
       <h2>Job <span class="gold">Matching</span></h2>
-      <p class="lead">Untuk kandidat yang sudah siap (bahasa &amp; rirekisho lengkap), MTGI menyediakan <strong>Layanan Pendukung Job Matching</strong>: pencocokan dengan lowongan Tokutei Ginou yang terkonfirmasi, pendampingan mensetsu, sampai proses kontrak. Penempatan tetap langsung antara kandidat dan perusahaan di Jepang.</p>
+      <p class="lead">Layanan ini berjalan di bawah <strong>Mandiri Career</strong>, wajah kerja Mandiri Tokutei Ginou. Untuk kandidat yang sudah siap (bahasa &amp; rirekisho lengkap), MTGI menyediakan <strong>Layanan Pendukung Job Matching</strong>: pencocokan dengan lowongan Tokutei Ginou yang terkonfirmasi, pendampingan mensetsu, sampai proses kontrak. Penempatan tetap langsung antara kandidat dan perusahaan di Jepang.</p>
       <div class="grid grid-2">
         <div class="card">
           <div class="icon">🇯🇵</div>
@@ -496,13 +521,14 @@
           <p>Untuk kandidat yang berangkat dari Indonesia, dengan pendampingan sampai proses CoE/visa dan keberangkatan ke Jepang.</p>
         </div>
       </div>
-      <p style="margin-top:18px">Alur singkatnya: <strong>pendaftaran</strong> (isi <a href="https://docs.google.com/forms/d/e/1FAIpQLSciHXEBvXaQzPP0ficRnlu2JCFWKnTGiZs-IO-XYM8obsw4eA/viewform" target="_blank" rel="noopener" style="color:var(--gold-light)">Form Lamaran Kerja</a> dan lengkapi <a href="https://docs.google.com/forms/d/e/1FAIpQLSdXRN9aYJ31jxGL5jT_QKFNzua4sR6CycPDsozZRVY8dqAaqA/viewform" target="_blank" rel="noopener" style="color:var(--gold-light)">Master Rirekisho</a>) → <strong>pencocokan</strong> dengan lowongan terkonfirmasi → <strong>mensetsu</strong> dengan perusahaan → <strong>kontrak</strong> → CoE/visa (untuk Kokugai) → berangkat.</p>
+      <p style="margin-top:18px">Alur singkatnya: <strong>pendaftaran</strong> (isi <a href="https://docs.google.com/forms/d/e/1FAIpQLSdQUKLzcwfdeVuPJAjy90qoM1Zt0q_mLOA35_7U6TxFyfku4w/viewform" target="_blank" rel="noopener" style="color:var(--gold-light)">Form CV</a> dan lengkapi <a href="https://docs.google.com/forms/d/e/1FAIpQLSdQUKLzcwfdeVuPJAjy90qoM1Zt0q_mLOA35_7U6TxFyfku4w/viewform" target="_blank" rel="noopener" style="color:var(--gold-light)">Form CV</a>) → <strong>pencocokan</strong> dengan lowongan terkonfirmasi → <strong>mensetsu</strong> dengan perusahaan → <strong>kontrak</strong> → CoE/visa (untuk Kokugai) → berangkat.</p>
       <div class="callout">
         <p class="big">💬 Detail Layanan &amp; Biaya</p>
         <p>Detail layanan &amp; biaya: tanyakan langsung ke admin — kami jelaskan secara transparan sesuai kondisi dan kebutuhanmu.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://wa.me/818074181493" target="_blank" rel="noopener">Chat Admin via WhatsApp</a>
-          <a class="btn btn-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSciHXEBvXaQzPP0ficRnlu2JCFWKnTGiZs-IO-XYM8obsw4eA/viewform" target="_blank" rel="noopener">📝 Form Lamaran Kerja</a>
+          <a class="btn btn-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSdQUKLzcwfdeVuPJAjy90qoM1Zt0q_mLOA35_7U6TxFyfku4w/viewform" target="_blank" rel="noopener">📝 Form CV</a>
+          <a class="btn btn-ghost" href="/status/">🔎 Cek Status Proses Saya</a>
         </div>
       </div>
     </section>
@@ -523,9 +549,9 @@
         <div class="icon">🔍</div>
         <h3>Saat ini belum ada lowongan yang sedang dibuka.</h3>
         <p>Lowongan hanya kami publikasikan setelah terkonfirmasi langsung oleh perusahaan/RSO Jepang.</p>
-        <p>Daftar minat dari sekarang melalui Form Lamaran Kerja agar diprioritaskan saat lowongan terkonfirmasi berikutnya dibuka, dan ikuti Channel Job TG untuk info pertama.</p>
+        <p>Daftar minat dari sekarang melalui Form CV agar diprioritaskan saat lowongan terkonfirmasi berikutnya dibuka, dan ikuti Channel Job TG untuk info pertama.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSciHXEBvXaQzPP0ficRnlu2JCFWKnTGiZs-IO-XYM8obsw4eA/viewform" target="_blank" rel="noopener">📝 Daftar Minat — Form Lamaran Kerja</a>
+          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSdQUKLzcwfdeVuPJAjy90qoM1Zt0q_mLOA35_7U6TxFyfku4w/viewform" target="_blank" rel="noopener">📝 Daftar Minat — Form CV</a>
           <a class="btn btn-ghost" href="https://whatsapp.com/channel/0029VbDST4BGk1G06SecQF39" target="_blank" rel="noopener">💼 Channel Job TG</a>
         </div>
       </div>
@@ -568,17 +594,17 @@
 
       <details class="faq">
         <summary>Kapan Batch 1 mulai dan berapa biayanya?</summary>
-        <div class="a"><p>Batch 1 mulai <strong>Senin, 4 Januari 2027</strong>, live via Zoom Senin–Jumat (3x pertemuan/minggu) pukul 18.30–20.00 WIB. Biayanya <strong>Rp250 ribu/bulan</strong> dengan harga promo khusus 25 pendaftar pertama. Sebelum itu, kamu bisa mencoba <strong>Kelas Gratis 1 Minggu</strong> terlebih dahulu.</p></div>
+        <div class="a"><p>Batch 1: N5 mulai <strong>Senin, 30 November 2026</strong>; N4, N3 &amp; SSW mulai <strong>Senin, 4 Januari 2027</strong>, live via Zoom Senin–Jumat (3x pertemuan/minggu) pukul 19.00–20.30 WIB. Biayanya <strong>Rp250 ribu/bulan</strong> dengan harga promo khusus tanpa batas pendaftar (berlaku s.d. Senin, 30 November 2026). Sebelum itu, kamu bisa mencoba <strong>Kelas Gratis 1 Minggu</strong> terlebih dahulu.</p></div>
       </details>
 
       <details class="faq">
         <summary>Apa itu Kelas Gratis 1 Minggu (Trial) dan kapan jadwalnya?</summary>
-        <div class="a"><p>Kelas Gratis 1 Minggu adalah kelas perkenalan (Trial) MTGI yang <strong>tanpa biaya</strong>, dirancang dari 0 untuk pemula. Gelombang terdekat berjalan <strong>Senin–Sabtu, 16–21 November 2026</strong> — 6 pertemuan <strong>live via Zoom</strong>, pukul <strong>18.30–20.00 WIB</strong>.</p></div>
+        <div class="a"><p>Kelas Gratis 1 Minggu adalah kelas perkenalan (Trial) MTGI yang <strong>tanpa biaya</strong>, dirancang dari 0 untuk pemula. Gelombang terdekat berjalan <strong>Senin–Sabtu, 16–21 November 2026</strong> — 6 pertemuan <strong>live via Zoom</strong>, pukul <strong>19.00–20.30 WIB</strong>.</p></div>
       </details>
 
       <details class="faq">
         <summary>Materi apa saja yang dipelajari di Kelas Gratis?</summary>
-        <div class="a"><p>Urutannya runtut dari nol: <strong>Hari 1–2</strong> sapaan (aisatsu) dan perkenalan diri (jikoshoukai), <strong>Hari 3–4</strong> tuntas membaca &amp; menulis 46 hiragana, dan <strong>Hari 5–6</strong> katakana — ditutup dengan menulis nama sendiri dalam katakana. Materinya berdasarkan Irodori Starter + Minna no Nihongo Bab 1–3, disederhanakan secara orisinal oleh MTGI.</p></div>
+        <div class="a"><p>Kelas berjalan <strong>setiap malam pukul 19.00 WIB</strong> — <strong>Senin/Rabu/Jumat Kelas N5 &amp; Pemula</strong> • <strong>Selasa/Kamis/Sabtu Kelas N4/N3 + pengenalan SSW</strong>. Materinya berdasarkan Irodori Starter + Minna no Nihongo Bab 1–3, disederhanakan secara orisinal oleh MTGI.</p></div>
       </details>
 
       <details class="faq">
@@ -588,12 +614,12 @@
 
       <details class="faq">
         <summary>Apakah setelah Kelas Gratis wajib lanjut ke kelas berbayar?</summary>
-        <div class="a"><p>Kelas Gratis memang disediakan supaya calon siswa bisa <strong>mencoba dulu</strong> cara belajar dan suasana kelas MTGI sebelum memutuskan. Bila ingin melanjutkan, tersedia <strong>Batch 1 mulai Senin, 4 Januari 2027</strong> dengan promo Rp250 ribu/bulan untuk 25 pendaftar pertama; pilihan program per levelnya ada di bagian Program situs ini.</p></div>
+        <div class="a"><p>Kelas Gratis memang disediakan supaya calon siswa bisa <strong>mencoba dulu</strong> cara belajar dan suasana kelas MTGI sebelum memutuskan. Bila ingin melanjutkan, tersedia <strong>Batch 1: N5 mulai Senin, 30 November 2026; N4, N3 &amp; SSW mulai Senin, 4 Januari 2027</strong> dengan promo Rp250 ribu/bulan tanpa batas pendaftar (berlaku s.d. Senin, 30 November 2026); pilihan program per levelnya ada di bagian Program situs ini.</p></div>
       </details>
 
       <details class="faq">
         <summary>Apa saja yang perlu disiapkan untuk ikut kelas online?</summary>
-        <div class="a"><p>Cukup perangkat (HP atau laptop) dengan koneksi internet untuk mengikuti sesi <strong>live via Zoom</strong> pukul 18.30–20.00 WIB, plus alat tulis untuk mencatat. Karena kelas dimulai dari 0, tidak ada syarat kemampuan bahasa Jepang di awal.</p></div>
+        <div class="a"><p>Cukup perangkat (HP atau laptop) dengan koneksi internet untuk mengikuti sesi <strong>live via Zoom</strong> pukul 19.00–20.30 WIB, plus alat tulis untuk mencatat. Karena kelas dimulai dari 0, tidak ada syarat kemampuan bahasa Jepang di awal.</p></div>
       </details>
 
       <details class="faq">
@@ -603,7 +629,7 @@
 
       <details class="faq">
         <summary>Bagaimana cara MTGI mempublikasikan lowongan?</summary>
-        <div class="a"><p>Kami hanya mempublikasikan lowongan yang sudah <strong>terkonfirmasi langsung oleh perusahaan/RSO di Jepang</strong>. Lowongan terkonfirmasi diumumkan di halaman Lowongan situs ini dan Channel WhatsApp Job TG, lalu kandidat melamar melalui Form Lamaran Kerja resmi.</p></div>
+        <div class="a"><p>Kami hanya mempublikasikan lowongan yang sudah <strong>terkonfirmasi langsung oleh perusahaan/RSO di Jepang</strong>. Lowongan terkonfirmasi diumumkan di halaman Lowongan situs ini dan Channel WhatsApp Job TG, lalu kandidat melamar melalui Form CV resmi.</p></div>
       </details>
 
       <details class="faq">
@@ -625,14 +651,14 @@
           <span class="txt"><span class="t">Daftar KELAS GRATIS 1 Minggu</span><span class="s">Form Pendaftaran Kelas Online Bahasa Jepang</span></span>
           <span class="arrow">➜</span>
         </a>
-        <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSciHXEBvXaQzPP0ficRnlu2JCFWKnTGiZs-IO-XYM8obsw4eA/viewform" target="_blank" rel="noopener">
+        <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdQUKLzcwfdeVuPJAjy90qoM1Zt0q_mLOA35_7U6TxFyfku4w/viewform" target="_blank" rel="noopener">
           <span class="icon">📝</span>
-          <span class="txt"><span class="t">Form Lamaran Kerja Jepang</span><span class="s">Untuk melamar lowongan Tokutei Ginou (isi Kode Lowongan)</span></span>
+          <span class="txt"><span class="t">Form CV</span><span class="s">Untuk melamar lowongan Tokutei Ginou (isi Kode Lowongan)</span></span>
           <span class="arrow">➜</span>
         </a>
-        <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdXRN9aYJ31jxGL5jT_QKFNzua4sR6CycPDsozZRVY8dqAaqA/viewform" target="_blank" rel="noopener">
+        <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdQUKLzcwfdeVuPJAjy90qoM1Zt0q_mLOA35_7U6TxFyfku4w/viewform" target="_blank" rel="noopener">
           <span class="icon">📄</span>
-          <span class="txt"><span class="t">Lengkapi Master Rirekisho</span><span class="s">Untuk kandidat yang sudah melamar / diminta admin — data rirekisho lengkap + upload dokumen</span></span>
+          <span class="txt"><span class="t">Lengkapi Form CV</span><span class="s">Untuk kandidat yang sudah melamar / diminta admin — data rirekisho lengkap + upload dokumen</span></span>
           <span class="arrow">➜</span>
         </a>
         <a class="link-btn" href="https://wa.me/818074181493" target="_blank" rel="noopener">
@@ -701,6 +727,7 @@
   <footer>
     <a class="mail" href="mailto:mandiritokuteiginou@gmail.com">✉️ mandiritokuteiginou@gmail.com</a>
     <p class="foot-line">Mandiri Tokutei Ginou — Lembaga Persiapan Bahasa & Kerja Jalur Mandiri — 100% Online.<br>Persiapan belajar dari 0 sampai kerja ke Jepang — jalur mandiri/perseorangan.</p>
+    <p class="foot-line"><a href="/kebijakan-privasi" style="color:var(--gold-light);text-decoration:none;font-weight:600">Kebijakan Privasi</a></p>
     <p class="copy">© 2026 Mandiri Tokutei Ginou</p>
   </footer>
 
