@@ -888,7 +888,9 @@ function printRaport(){
     + '<p>Nama: <strong>' + user + '</strong> · Modul selesai: <strong>' + doneCount + ' / ' + META.length + '</strong> · Kartu N5 dikuasai: <strong>' + ebookDone('mtgiN5ProgressV5') + ' / 500</strong> · Kartu N4 dikuasai: <strong>' + ebookDone('mtgiN4ProgressV1') + ' / 500</strong></p>'
     + '<h2>Riwayat Simulasi JLPT</h2><table><thead><tr><th>No</th><th>Tanggal</th><th>Level</th><th>Skor</th><th>Tulis</th><th>Menyimak</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + '<p>Simulasi terakhir: level ' + last.level + ' — ' + last.benar + '/' + last.total + ' tepat. Mari kita jaga ritme latihan sampai hari ujian.</p>'
-    + '<p style="color:#5b6577">Dokumen ini diterbitkan dari Mandiri Nihongo Academy pada perangkat siswa.</p></body></html>';
+    + '<p style="color:#5b6577">Dokumen ini diterbitkan dari Mandiri Nihongo Academy pada perangkat siswa.</p><!-- PWA-F1-02: service worker offline ringan -->
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});}</script>
+</body></html>';
   if(blobUrl) URL.revokeObjectURL(blobUrl);
   blobUrl = URL.createObjectURL(new Blob([doc], {type:'text/html'}));
   const fr = document.getElementById('ov-frame');
