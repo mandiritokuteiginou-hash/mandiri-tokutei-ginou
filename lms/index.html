@@ -888,9 +888,7 @@ function printRaport(){
     + '<p>Nama: <strong>' + user + '</strong> · Modul selesai: <strong>' + doneCount + ' / ' + META.length + '</strong> · Kartu N5 dikuasai: <strong>' + ebookDone('mtgiN5ProgressV5') + ' / 500</strong> · Kartu N4 dikuasai: <strong>' + ebookDone('mtgiN4ProgressV1') + ' / 500</strong></p>'
     + '<h2>Riwayat Simulasi JLPT</h2><table><thead><tr><th>No</th><th>Tanggal</th><th>Level</th><th>Skor</th><th>Tulis</th><th>Menyimak</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + '<p>Simulasi terakhir: level ' + last.level + ' — ' + last.benar + '/' + last.total + ' tepat. Mari kita jaga ritme latihan sampai hari ujian.</p>'
-    + '<p style="color:#5b6577">Dokumen ini diterbitkan dari Mandiri Nihongo Academy pada perangkat siswa.</p><!-- PWA-F1-02: service worker offline ringan -->
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});}</script>
-</body></html>';
+    + '<p style="color:#5b6577">Dokumen ini diterbitkan dari Mandiri Nihongo Academy pada perangkat siswa.</p></body></html>';
   if(blobUrl) URL.revokeObjectURL(blobUrl);
   blobUrl = URL.createObjectURL(new Blob([doc], {type:'text/html'}));
   const fr = document.getElementById('ov-frame');
@@ -955,5 +953,33 @@ function printRaport(){
     <button type="button" onclick="closeKyujin()">✕ Tutup</button></div>
   <div class="kv-scroll"><img id="kv-img" alt="Dokumen kyujinhyou lowongan"></div>
 </div>
+<!-- PWA-F1-03: navigasi bawah 5 tab Satu Atap -->
+<style>/* PWA-F1-03: navigasi bawah 5 tab */
+.f103-nav{position:fixed;left:0;right:0;bottom:0;z-index:999;display:flex;background:#0a1633;border-top:2px solid #c9a227;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(10,22,51,.25)}
+.f103-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:6px 2px;color:#cfd8ea;text-decoration:none;font-family:system-ui,sans-serif}
+.f103-nav .f103-ic{font-size:20px;line-height:1}
+.f103-nav .f103-lb{font-size:11px;font-weight:700;letter-spacing:.02em}
+.f103-nav .f103-sub{font-size:9px;color:#8fa1c4;letter-spacing:.08em;text-transform:uppercase}
+.f103-nav a.f103-active{color:#f2c94c;background:rgba(201,162,39,.14)}
+.f103-nav a.f103-active .f103-sub{color:#f2c94c}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(min-width:900px){.f103-nav{left:0;right:auto;top:0;bottom:0;width:92px;flex-direction:column;justify-content:center;border-top:none;border-right:2px solid #c9a227;padding-bottom:0}.f103-nav a{flex:0 0 auto;width:100%;padding:14px 2px}body{padding-bottom:0;padding-left:92px}}
+</style>
+<nav class="f103-nav" aria-label="Navigasi utama aplikasi">
+<a href="/" data-f103="beranda"><span class="f103-ic">⌂</span><span class="f103-lb">Beranda</span><span class="f103-sub">MTGI</span></a>
+<a href="/lms/" data-f103="belajar" class="f103-active"><span class="f103-ic">📖</span><span class="f103-lb">Belajar</span><span class="f103-sub">Academy</span></a>
+<a href="/lms/#lowongan" data-f103="lowongan"><span class="f103-ic">💼</span><span class="f103-lb">Lowongan</span><span class="f103-sub">Career</span></a>
+<a href="/status/" data-f103="status"><span class="f103-ic">📋</span><span class="f103-lb">Status Saya</span><span class="f103-sub">Career</span></a>
+<a href="/lms/#profil" data-f103="profil"><span class="f103-ic">👤</span><span class="f103-lb">Profil</span><span class="f103-sub">Akun</span></a>
+</nav>
+<script>/* PWA-F1-03: hash #lowongan/#profil mengaktifkan tab LMS terkait */
+(function(){function act(n){document.querySelectorAll('.f103-nav a').forEach(function(a){a.classList.toggle('f103-active',a.dataset.f103===n);});}
+function fromHash(){if(location.hash==='#lowongan'){var b=document.querySelector('.tabs button[data-tab="jobs"]');if(b)b.click();act('lowongan');}
+else if(location.hash==='#profil'){var d=document.querySelector('.tabs button[data-tab="dash"]');if(d)d.click();act('profil');}}
+window.addEventListener('hashchange',fromHash);fromHash();
+document.querySelectorAll('.tabs button[data-tab]').forEach(function(b){b.addEventListener('click',function(){act(b.dataset.tab==='jobs'?'lowongan':(b.dataset.tab==='dash'?'profil':'belajar'));});});
+})();</script>
+<!-- PWA-F1-02: service worker offline ringan -->
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});}</script>
 </body>
 </html>
