@@ -182,5 +182,7 @@ form.addEventListener('submit', async (e) => {
   }
 });
 </script>
+<!-- PWA-F1-02: service worker offline ringan -->
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});}</script>
 </body>
 </html>
