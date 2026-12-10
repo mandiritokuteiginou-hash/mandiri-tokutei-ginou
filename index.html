@@ -733,5 +733,24 @@ if (location.hash && location.hash.indexOf('access_token=') >= 0) { location.rep
 
 <!-- PWA-F1-02: service worker offline ringan -->
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});}</script>
+<!-- PWA-F1-03: navigasi bawah 5 tab Satu Atap -->
+<style>/* PWA-F1-03: navigasi bawah 5 tab */
+.f103-nav{position:fixed;left:0;right:0;bottom:0;z-index:999;display:flex;background:#0a1633;border-top:2px solid #c9a227;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(10,22,51,.25)}
+.f103-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:6px 2px;color:#cfd8ea;text-decoration:none;font-family:system-ui,sans-serif}
+.f103-nav .f103-ic{font-size:20px;line-height:1}
+.f103-nav .f103-lb{font-size:11px;font-weight:700;letter-spacing:.02em}
+.f103-nav .f103-sub{font-size:9px;color:#8fa1c4;letter-spacing:.08em;text-transform:uppercase}
+.f103-nav a.f103-active{color:#f2c94c;background:rgba(201,162,39,.14)}
+.f103-nav a.f103-active .f103-sub{color:#f2c94c}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(min-width:900px){.f103-nav{left:0;right:auto;top:0;bottom:0;width:92px;flex-direction:column;justify-content:center;border-top:none;border-right:2px solid #c9a227;padding-bottom:0}.f103-nav a{flex:0 0 auto;width:100%;padding:14px 2px}body{padding-bottom:0;padding-left:92px}}
+</style>
+<nav class="f103-nav" aria-label="Navigasi utama aplikasi">
+<a href="/" data-f103="beranda" class="f103-active"><span class="f103-ic">⌂</span><span class="f103-lb">Beranda</span><span class="f103-sub">MTGI</span></a>
+<a href="/lms/" data-f103="belajar"><span class="f103-ic">📖</span><span class="f103-lb">Belajar</span><span class="f103-sub">Academy</span></a>
+<a href="/lms/#lowongan" data-f103="lowongan"><span class="f103-ic">💼</span><span class="f103-lb">Lowongan</span><span class="f103-sub">Career</span></a>
+<a href="/status/" data-f103="status"><span class="f103-ic">📋</span><span class="f103-lb">Status Saya</span><span class="f103-sub">Career</span></a>
+<a href="/lms/#profil" data-f103="profil"><span class="f103-ic">👤</span><span class="f103-lb">Profil</span><span class="f103-sub">Akun</span></a>
+</nav>
 </body>
 </html>
