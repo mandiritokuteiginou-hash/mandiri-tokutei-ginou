@@ -271,7 +271,7 @@ async function lbSync(){
     const r = await fetch(SUPABASE_CFG.url + '/rest/v1/leaderboard', { method:'POST',
       headers:{ 'apikey': SUPABASE_CFG.anonKey, 'Authorization':'Bearer ' + window.__sbToken, 'Content-Type':'application/json', 'Prefer':'resolution=merge-duplicates' },
       body: JSON.stringify({ user_name: name, week_start: c.week_start, points: c.points, latihan_benar: c.latihan_benar, modul_baru: c.modul_baru, sim_benar: c.sim_benar, updated_at: new Date().toISOString() }) });
-    if(r.ok){ window.__lbSig = sig; window.__lbHadRow = true; }
+    if(r.ok){ window.__lbSig = sig; window.__lbHadRow = true; if(window.__lbFetchedSig !== sig) lbFetch(); }
   }catch(e){}
 }
 let __lbRows = null, __lbWeek = null, __lbFetching = false;
@@ -282,7 +282,7 @@ async function lbFetch(){
   try{
     const r = await fetch(SUPABASE_CFG.url + '/rest/v1/leaderboard?week_start=eq.' + ws + '&order=points.desc,updated_at.asc&limit=20&select=user_name,points,latihan_benar,modul_baru,sim_benar',
       { headers:{ 'apikey': SUPABASE_CFG.anonKey, 'Authorization':'Bearer ' + window.__sbToken } });
-    if(r.ok){ __lbRows = await r.json(); __lbWeek = ws; }
+    if(r.ok){ __lbRows = await r.json(); __lbWeek = ws; window.__lbFetchedSig = window.__lbSig || null; }
   }catch(e){}
   __lbFetching = false;
   renderLb(true);
@@ -292,7 +292,7 @@ function renderLb(fromFetch){
   const el = document.getElementById('tab-lb'); if(!el || !user) return;
   const c = lbCompute();
   lbSync();
-  if(!fromFetch && __lbWeek !== c.week_start && !__lbFetching) lbFetch();
+  if(!fromFetch && !__lbFetching && (__lbWeek !== c.week_start || (window.__lbSig && window.__lbFetchedSig !== window.__lbSig))) lbFetch();
   let h = '<h2 class="cat">Peringkat Mingguan</h2>';
   h += '<div class="prog-row"><div class="t">Poin kita pekan ini: ' + c.points + '</div>'
     + '<p>Latihan tepat ' + c.latihan_benar + ' soal · Simulasi tepat ' + c.sim_benar + ' soal · Modul baru selesai ' + c.modul_baru + ' (tiap modul 10 poin). Peringkat dihitung untuk pekan berjalan (Senin–Minggu, WIB) dan berganti tiap Senin — mari kita kumpulkan poin dari latihan, simulasi, dan penyelesaian modul pekan ini.</p></div>';
@@ -462,6 +462,7 @@ async function jobsFetch(){
   try{ const r = await fetch('lowongan.json', { cache: 'no-cache' }); if(r.ok){ __jobsData = await r.json(); } }catch(e){}
   __jobsFetching = false; renderJobs(true);
 }
+function jobThumb(p){ return p ? p.replace(/\/p(\d+)\.png$/, '/t$1.jpg') : p; }
 function renderJobs(fromFetch){
   const el = document.getElementById('tab-jobs'); if(!el) return;
   if(!__jobsData && !fromFetch) jobsFetch();
@@ -489,7 +490,7 @@ function renderJobs(fromFetch){
     if(j.bidang !== lastBidang){ lastBidang = j.bidang; h += '<h2 class="cat">' + lbEsc(j.bidang) + '</h2>'; }
     h += '<div class="prog-row"><div class="t">' + lbEsc(j.posisi) + '</div>'
       + '<div class="job-flex">'
-      + (j.poster ? '<img class="job-poster" src="' + lbEsc(j.poster) + '" alt="Poster lowongan ' + lbEsc(j.posisi) + '" loading="lazy" decoding="async" onclick="openPoster(' + ji + ')">' : '')
+      + (j.poster ? '<img class="job-poster" src="' + lbEsc(jobThumb(j.poster)) + '" data-full="' + lbEsc(j.poster) + '" onerror="this.onerror=null;this.src=this.dataset.full" alt="Poster lowongan ' + lbEsc(j.posisi) + '" loading="lazy" decoding="async" onclick="openPoster(' + ji + ')">' : '')
       + '<div class="job-isi">'
       + '<p>📍 ' + lbEsc(j.lokasi) + ' · 💴 Gaji pokok ' + lbEsc(j.gajiLabel) + (j.kuota ? ' · 👥 Kuota ' + lbEsc(j.kuota) + ' orang' : '') + '<br>'
       + '🛂 ' + lbEsc(j.visa) + ' · 🗣️ Bahasa: ' + lbEsc(j.bahasa) + ' · 🛠️ SSW: ' + lbEsc(j.ssw) + (j.usia ? ' · 🎂 Usia: ' + lbEsc(j.usia) : '') + '<br>'
