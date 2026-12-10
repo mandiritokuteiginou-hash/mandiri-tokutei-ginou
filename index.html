@@ -731,5 +731,7 @@ if (location.hash && location.hash.indexOf('access_token=') >= 0) { location.rep
     <p class="copy">© 2026 Mandiri Tokutei Ginou</p>
   </footer>
 
+<!-- PWA-F1-02: service worker offline ringan -->
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});}</script>
 </body>
 </html>
