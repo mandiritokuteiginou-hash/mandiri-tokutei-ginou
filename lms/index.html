@@ -1318,5 +1318,18 @@ renderDash = function(){
 window.__tl7 = {explain: TL7_EXPLAIN, path: TL7_PATH, compute: tl7Compute, save: tl7Save, fetchLatest: tl7FetchLatest, renderFull: tl7RenderFull};
 </script>
 
+<script>/* PWA-F1-07-DASHFIX: segarkan kartu hasil tes di Dashboard */
+(function(){
+  function refill(){
+    if(!document.getElementById('tl7-dash')) return;
+    if(typeof tl7DashFill === 'function') tl7DashFill();
+  }
+  document.querySelectorAll('.tabs button[data-tab="dash"]').forEach(function(b){
+    b.addEventListener('click', function(){ setTimeout(refill, 60); });
+  });
+  setTimeout(refill, 1500);
+})();
+</script>
+
 </body>
 </html>
