@@ -1136,5 +1136,187 @@ if(location.hash === '#tes-level'){ tlOpen(); }
 window.__tlEvaluate = tlEvaluate; window.__tlData = TL_DATA;
 </script>
 
+<style>/* PWA-F1-07: hasil penuh Tes Level */
+.tl7-map{background:#f2f6fd;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.tl7-map .tl7-step{font-weight:700;color:var(--navy)}
+.tl7-expl{background:#fffbe9;border:1px solid #ead98a;border-radius:12px;padding:12px 14px;margin:10px 0;text-align:left}
+.tl7-expl p{margin:6px 0}
+.tl7-savestat{font-weight:700;color:#1d6b35}
+</style>
+<script>/* PWA-F1-07: Tes Level hasil penuh & simpan (mode login) */
+var TL7_EXPLAIN = {"1": "Jawaban benar: ki. Huruf き ada di baris \"k\": か (ka), き (ki), く (ku), け (ke), こ (ko). Jadi き dibaca \"ki\".", "2": "Jawaban benar: jus. ジュース adalah kata serapan dari bahasa Inggris \"juice\". Katakana memang dipakai untuk kata-kata serapan asing seperti ini.", "3": "Jawaban benar: pertama kali bertemu. はじめまして adalah salam pembuka saat perkenalan pertama — sesudahnya biasanya dilanjutkan nama dan よろしくおねがいします.", "4": "Jawaban benar: は. Sesudah topik kalimat (わたし = saya) selalu dipakai partikel は — dibaca \"wa\", bukan \"ha\". Kalimat lengkapnya: わたしは アニです (Saya Ani).", "5": "Jawaban benar: インドネシアから きました. Pola 〜から きました artinya \"datang dari …\" — cara baku menyatakan daerah asal. Pilihan わたしは インドネシアじんです artinya \"Saya orang Indonesia\" (menyatakan kewarganegaraan, bukan asal kedatangan).", "6": "Jawaban benar: かって. Kata kerja berakhiran 〜います berubah ke bentuk て menjadi 〜って: かいます → かって. Pola yang sama: あいます → あって, まちます → まって.", "7": "Jawaban benar: にほんへ いきたいです. Pola 〜たいです menyatakan keinginan melakukan sesuatu: いきます (pergi) → いきたいです (ingin pergi).", "8": "Jawaban benar: これより おおきいです. Partikel より menandai pembanding — \"lebih … daripada ini\". から berarti \"dari\", まで \"sampai\", だけ \"hanya\" — ketiganya bukan pembanding.", "9": "Jawaban benar: べんきょうしなければなりません. Pola 〜なければなりません artinya \"harus / wajib\". Dari bentuk dasar べんきょうする menjadi べんきょうしなければなりません.", "10": "Jawaban benar: たべました. Bentuk lampau sopan selalu berakhiran 〜ました: たべます (makan) → たべました (sudah makan).", "11": "Jawaban benar: おそくなったんです. Pola 〜んです dipakai untuk menjelaskan alasan atau keadaan secara sopan — misalnya menjelaskan kenapa terlambat. Tiga pilihan lain bukan pola penjelasan.", "12": "Jawaban benar: およげます. Bentuk potensial (\"bisa\") untuk kata kerja seperti およぎます: baris -i berubah ke -e, menjadi およげます (bisa berenang).", "13": "Jawaban benar: あめが ふっても いきます. Pola 〜ても artinya \"walaupun / meskipun\": ふります → ふっても. ふると berarti \"kalau (pasti)\", ふれば \"jika (syarat)\", ふったら \"sesudah / apabila\" — bukan \"walaupun\".", "14": "Jawaban benar: おっしゃいます. Ini bahasa hormat (untuk meninggikan lawan bicara): kata khusus pengganti いいます (berkata) adalah おっしゃいます. まいります justru bentuk rendah hati untuk \"pergi / datang\" — arahnya terbalik.", "15": "Jawaban benar: あめが ふりそうです. Pola 〜そうです sesudah bentuk dasar kata kerja berarti \"kelihatannya akan …\": ふります → ふりそうです (kelihatannya akan turun hujan). ふれます adalah kata lain — bentuk potensial dari ふれる (menyentuh)."};
+var TL7_FORM_KELAS = "https://docs.google.com/forms/d/e/1FAIpQLSePqIBlWT_y5BMZ802ksCIXH6iW2Xu12MUIvQESArgYk7P8sw/viewform";
+var TL7_FORM_REGULER = "https://docs.google.com/forms/d/e/1FAIpQLSd_74u6ko2Cu_LRXmMDx7q7XaOPQ8ou50NCxJ02pa7EtwE-Pw/viewform";
+var TL7_WA_ADMIN = "https://wa.me/818074181493";
+var TL7_PATH = {
+  FONDASI: {kelas: "Kelas N5 dari Fondasi", jalur: "Huruf kana dulu, lalu Bab 1–25", target: "JLPT N5 pada Juli atau Desember terdekat", mods: [["kana1", "Mulai dari Modul Kana"], ["n5", "Lanjut ke Ebook N5"]]},
+  N5: {kelas: "Kelas N5", jalur: "Bab 1–25 (bagian awal dipercepat)", target: "JLPT N5 pada Juli atau Desember terdekat", mods: [["n5", "Mulai dari Ebook N5"], ["ln5-1", "Coba Set Latihan N5"]]},
+  N4: {kelas: "Kelas N4", jalur: "Bab 26–50", target: "JLPT N4 pada Juli atau Desember terdekat", mods: [["n4", "Mulai dari Ebook N4"], ["ln4-1", "Coba Set Latihan N4"]]},
+  N3: {kelas: "Kandidat Kelas N3", jalur: "Penguatan N4, lalu tes penempatan penuh di awal kelas", target: "JLPT N3 pada Juli atau Desember terdekat", mods: [["n4", "Kuatkan lagi Ebook N4"], ["ln4-5", "Uji Set Latihan N4 Akhir"]]}
+};
+var TL7_SSW_MOD = {"Kaigo": "kaigo1", "Restoran": "restoran1", "Pengolahan Makanan": "manufaktur1", "Perhotelan": "shukuhaku1"};
+function tl7Compute(){
+  if(!window.tlState || !tlState.answers || tlState.answers.length !== 15) return null;
+  var b = [0, 0, 0], wrong = [];
+  tlState.answers.forEach(function(ok, i){ if(ok) b[i < 5 ? 0 : (i < 10 ? 1 : 2)]++; else wrong.push(i + 1); });
+  var r = tlEvaluate(b[0], b[1], b[2]);
+  return {score: b[0] + b[1] + b[2], b1: b[0], b2: b[1], b3: b[2], band: r.band, profil: r.profil, uneven: r.uneven, interest: tlState.interest || null, wrong: wrong, ts: Date.now()};
+}
+function tl7PendingGet(){ try{ var r = localStorage.getItem('mtgiTL:pending'); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function tl7PendingSet(res){ try{ localStorage.setItem('mtgiTL:pending', JSON.stringify(res)); }catch(e){} }
+function tl7PendingClear(){ try{ localStorage.removeItem('mtgiTL:pending'); }catch(e){} }
+function tl7Session(){ try{ var s = sbLoadSession(); return (s && s.access_token) ? s : null; }catch(e){ return null; } }
+async function tl7Save(res){
+  var sess = tl7Session(); if(!sess) return {ok: false, reason: "no-session"};
+  var token = window.__sbToken || sess.access_token;
+  var name = window.__sbRegName || null;
+  if(!name){ try{ name = await sbMyName(token); }catch(e){} }
+  if(!name && sess.email) name = String(sess.email).toLowerCase();
+  if(!name) return {ok: false, reason: "no-name"};
+  var body = {user_name: name, jenis: "tes-level", skor: res.score, jumlah_soal: 15, pita: res.band,
+    rincian: {b1: res.b1, b2: res.b2, b3: res.b3, profil_tidak_merata: res.profil || null, minat_ssw: res.interest || null, soal_salah: res.wrong}};
+  try{
+    var r = await fetch(SUPABASE_CFG.url + '/rest/v1/test_attempts', {method: 'POST',
+      headers: {'apikey': SUPABASE_CFG.anonKey, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'},
+      body: JSON.stringify(body)});
+    if(!r.ok) return {ok: false, reason: "http-" + r.status};
+    tl7PendingClear();
+    return {ok: true};
+  }catch(e){ return {ok: false, reason: "network"}; }
+}
+async function tl7FetchLatest(){
+  var sess = tl7Session(); if(!sess) return null;
+  var token = window.__sbToken || sess.access_token;
+  try{
+    var r = await fetch(SUPABASE_CFG.url + '/rest/v1/test_attempts?select=skor,jumlah_soal,pita,rincian,created_at&order=created_at.desc&limit=1',
+      {headers: {'apikey': SUPABASE_CFG.anonKey, 'Authorization': 'Bearer ' + token}});
+    if(!r.ok) return null;
+    var j = await r.json();
+    return (j && j.length) ? j[0] : null;
+  }catch(e){ return null; }
+}
+function tl7Label(res){
+  var label = TL_BAND_LABEL[res.band];
+  if(res.profil === "a") label = "Fondasi — Jalur Cepat";
+  if(res.profil === "b") label = "N4 — dengan Gerbang Tes Penempatan";
+  return label;
+}
+function tl7BandHTML(res){
+  var h = '';
+  if(res.profil === "a"){ h += '<p>' + TL_A_TEXT + '</p>'; }
+  else if(res.profil === "b"){ h += '<p>' + (res.b1 <= 2 ? TL_B_KANA + ' ' : '') + TL_B_TEXT + '</p>'; }
+  else { h += '<p>' + TL_BAND_TEXT[res.band] + '</p>'; if(res.uneven) h += '<p class="note">' + TL_UNEVEN + '</p>'; }
+  return h;
+}
+function tl7RenderFull(res){
+  var card = document.getElementById('tl-card'); if(!card) return;
+  var p = TL7_PATH[res.band];
+  var logged = !!tl7Session();
+  var h = '<p class="note">Hasil Tes Level kita' + (logged ? ' — hasil penuh' : '') + '</p><p class="tl-band">' + tl7Label(res) + '</p>' +
+    '<p>Skor kita: <strong>' + res.score + ' dari 15</strong> soal benar (Bagian 1: ' + res.b1 + '/5 · Bagian 2: ' + res.b2 + '/5 · Bagian 3: ' + res.b3 + '/5).</p>';
+  h += tl7BandHTML(res);
+  h += '<div class="tl7-map"><p style="margin:2px 0"><span class="tl7-step">Peta jalur kita:</span></p>' +
+    '<p style="margin:4px 0">1️⃣ Rekomendasi kelas: <strong>' + p.kelas + '</strong> — harga kelas Rp250.000/bulan.</p>' +
+    '<p style="margin:4px 0">2️⃣ Jalur belajar: ' + p.jalur + '.</p>' +
+    '<p style="margin:4px 0">3️⃣ Target ujian terdekat: ' + p.target + '.</p>';
+  if(res.interest && res.interest !== "Belum tahu"){
+    h += '<p style="margin:4px 0">4️⃣ Minat bidang kita: <strong>' + tlEsc(res.interest) + '</strong> — jalur Kelas SSW bidang itu berjalan paralel atau sesudah level bahasanya siap.</p>';
+  } else if(res.interest === "Belum tahu"){
+    h += '<p style="margin:4px 0">4️⃣ Untuk bidang kerjanya, mari kita jelajahi dulu materi SSW di Komunitas Belajar — pelan-pelan sampai ketemu yang paling pas.</p>';
+  }
+  h += '</div>';
+  if(res.wrong.length){
+    h += '<button type="button" id="tl7-explain-btn" style="width:100%">Lihat Pembahasan ' + res.wrong.length + ' Soal yang Salah</button><div id="tl7-explain" class="hidden"></div>';
+  } else {
+    h += '<p class="tl7-savestat">Semua 15 soal benar — tidak ada pembahasan yang perlu dibuka. Kerja yang bagus!</p>';
+  }
+  if(logged){
+    h += '<p class="tl7-savestat" id="tl7-save-stat">Sedang menyimpan hasil ini ke profil kita…</p>';
+    h += '<p style="margin-top:8px"><button class="primary" type="button" id="tl7-mod0" style="width:100%">' + p.mods[0][1] + '</button></p>';
+    if(p.mods[1]) h += '<p><button type="button" id="tl7-mod1" style="width:100%">' + p.mods[1][1] + '</button></p>';
+    var sswMod = res.interest ? TL7_SSW_MOD[res.interest] : null;
+    if(sswMod) h += '<p><button type="button" id="tl7-sswmod" style="width:100%">Buka Modul SSW ' + tlEsc(res.interest) + '</button></p>';
+    h += '<p><a href="' + TL7_FORM_REGULER + '" target="_blank" rel="noopener"><button type="button" style="width:100%">Lihat Kelas Reguler Batch 1</button></a></p>';
+  } else {
+    h += '<div class="tl7-map"><p style="margin:4px 0"><strong>Hasil ini belum tersimpan.</strong> Hasil tamu ini kami simpan dulu di perangkat ini — sesudah masuk dengan email terdaftar, hasil ini ditawarkan untuk disimpan ke profil kita, tidak hilang.</p>' +
+      '<p style="margin:4px 0">Belum terdaftar? Isi Form Pendaftaran Kelas dulu ya (gratis), atau hubungi admin kami bila terkendala.</p></div>';
+    h += '<button class="primary" type="button" id="tl7-login" style="width:100%">Masuk untuk Hasil Penuh & Simpan</button>' +
+      '<p style="margin-top:10px"><a href="' + TL7_FORM_KELAS + '" target="_blank" rel="noopener"><button type="button" style="width:100%">Isi Form Pendaftaran Kelas</button></a></p>' +
+      '<p><a href="' + TL7_WA_ADMIN + '" target="_blank" rel="noopener"><button type="button" style="width:100%">Hubungi Admin via WhatsApp</button></a></p>';
+  }
+  h += '<p style="margin-top:10px"><button type="button" id="tl7-retry" style="width:100%">Ulangi Tes</button></p>';
+  card.innerHTML = h;
+  var exBtn = document.getElementById('tl7-explain-btn');
+  if(exBtn) exBtn.addEventListener('click', function(){
+    var box = document.getElementById('tl7-explain');
+    if(!box.classList.contains('hidden')){ box.classList.add('hidden'); return; }
+    var eh = '';
+    res.wrong.forEach(function(id){
+      var q = TL_DATA.questions[id - 1];
+      eh += '<div class="tl7-expl"><p><strong>Soal ' + id + '.</strong> ' + tlEsc(q.q) + '</p><p>' + tlEsc(TL7_EXPLAIN[String(id)]) + '</p></div>';
+    });
+    box.innerHTML = eh; box.classList.remove('hidden');
+  });
+  var rt = document.getElementById('tl7-retry'); if(rt) rt.addEventListener('click', tlOpen);
+  var lg = document.getElementById('tl7-login');
+  if(lg) lg.addEventListener('click', function(){ tlClose(); var f = document.getElementById('login-form-box'); if(f) f.scrollIntoView({behavior: 'smooth'}); });
+  function openMod(id){ return function(){ tlClose(); if(typeof openModule === 'function') openModule(id); }; }
+  var m0 = document.getElementById('tl7-mod0'); if(m0) m0.addEventListener('click', openMod(p.mods[0][0]));
+  var m1 = document.getElementById('tl7-mod1'); if(m1) m1.addEventListener('click', openMod(p.mods[1][0]));
+  var sm = document.getElementById('tl7-sswmod'); if(sm && res.interest) sm.addEventListener('click', openMod(TL7_SSW_MOD[res.interest]));
+  if(logged){
+    tl7Save(res).then(function(out){
+      var st = document.getElementById('tl7-save-stat');
+      if(st) st.textContent = out.ok ? '✓ Hasil ini sudah tersimpan di profil kita (Dashboard → Hasil Tes Level terakhir).' : 'Hasil belum bisa tersimpan otomatis — hasil ini tetap kami simpan di perangkat ini dan bisa disimpan dari Dashboard.';
+    });
+  }
+}
+var __tlRenderResultF106 = tlRenderResult;
+tlRenderResult = function(){
+  __tlRenderResultF106();
+  var res = tl7Compute();
+  if(res){ tl7PendingSet(res); tl7RenderFull(res); }
+};
+async function tl7DashFill(){
+  var host = document.getElementById('tab-dash'); if(!host) return;
+  var box = document.getElementById('tl7-dash'); if(!box) return;
+  var pend = tl7PendingGet();
+  var latest = await tl7FetchLatest();
+  var h = '<div class="t">Hasil Tes Level terakhir</div>';
+  if(latest){
+    var d = '';
+    try{ d = new Date(latest.created_at).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}); }catch(e){}
+    h += '<p>Pita kita: <strong>' + tl7Label({band: latest.pita, profil: latest.rincian ? latest.rincian.profil_tidak_merata : null}) + '</strong> — skor ' + latest.skor + ' dari ' + latest.jumlah_soal + (d ? ' · ' + d : '') + '. Mari lanjutkan belajar dari jalur rekomendasi di hasil tes kita.</p>';
+  }
+  if(pend){
+    h += '<p>Ada hasil Tes Level dari mode tamu yang belum tersimpan ke profil ini.</p><button class="primary" type="button" id="tl7-dash-save">Simpan Hasil Tamu Ini</button> <span id="tl7-dash-stat"></span>';
+  }
+  if(!latest && !pend){
+    h += '<p>Kita belum punya hasil Tes Level tersimpan. Mari ukur level kita lewat tombol Tes Level di atas — hasilnya tersimpan di sini.</p>';
+  }
+  box.innerHTML = h;
+  var b = document.getElementById('tl7-dash-save');
+  if(b) b.addEventListener('click', async function(){
+    var out = await tl7Save(pend);
+    var st = document.getElementById('tl7-dash-stat');
+    if(st) st.textContent = out.ok ? '✓ Tersimpan.' : 'Belum bisa tersimpan — coba lagi sebentar lagi ya.';
+    if(out.ok) tl7DashFill();
+  });
+}
+var __renderDashOrig = renderDash;
+renderDash = function(){
+  __renderDashOrig();
+  var host = document.getElementById('tab-dash'); if(!host) return;
+  if(!document.getElementById('tl7-dash')){
+    var div = document.createElement('div');
+    div.className = 'prog-row'; div.id = 'tl7-dash';
+    div.innerHTML = '<div class="t">Hasil Tes Level terakhir</div><p>Sedang memuat hasil tes kita…</p>';
+    host.appendChild(div);
+  }
+  tl7DashFill();
+};
+window.__tl7 = {explain: TL7_EXPLAIN, path: TL7_PATH, compute: tl7Compute, save: tl7Save, fetchLatest: tl7FetchLatest, renderFull: tl7RenderFull};
+</script>
+
 </body>
 </html>
