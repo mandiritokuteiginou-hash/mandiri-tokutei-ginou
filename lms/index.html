@@ -121,6 +121,12 @@ footer{max-width:920px;margin:0 auto;padding:10px 16px 50px;color:var(--muted);f
     <button class="primary" id="btn-login" style="width:100%">Kirim Tautan Masuk ke Email</button>
     <p class="note" id="login-msg"></p>
   </div>
+    <!-- PWA-F1-06: pintu Tes Level mode tamu di layar masuk -->
+  <div class="login-card" id="tl-entry-card">
+    <h2>📝 Tes Level Bahasa Jepang</h2>
+    <p>Belum tahu level bahasa Jepang kita? Mari kita ukur lewat 15 soal singkat — <strong>gratis dan tanpa perlu masuk dulu</strong>. Hasilnya langsung tampil sebagai perkiraan level beserta rekomendasi kelasnya.</p>
+    <button class="primary" type="button" id="tl-entry-btn" style="width:100%">Mulai Tes Level</button>
+  </div>
   <div class="login-card" id="login-reguler-box">
     <h2>Kelas Reguler Batch 1</h2>
     <p>Pendaftaran Kelas Reguler Batch 1 sudah dibuka. Kelas N5 mulai <strong>Senin, 30 November 2026</strong>; Kelas N4, N3, dan SSW mulai <strong>Senin, 4 Januari 2027</strong> — semua sesi pukul <strong>19.00–20.30 WIB</strong>. Promo <strong>Rp250 ribu/bulan</strong> tanpa batas pendaftar, berlaku s.d. <strong>Senin, 30 November 2026</strong>. Mari amankan kursi kita lewat formulir resmi berikut.</p>
@@ -155,6 +161,7 @@ footer{max-width:920px;margin:0 auto;padding:10px 16px 50px;color:var(--muted);f
       <button data-tab="sim">Simulasi</button>
       <button data-tab="lb">Peringkat</button>
       <button data-tab="jobs">Lowongan</button>
+      <button type="button" id="tl-tab-btn">Tes Level</button>
       <button data-tab="sensei" id="tab-btn-sensei" class="hidden">Sensei</button>
       <button id="btn-logout">Keluar</button>
     </div>
@@ -982,5 +989,152 @@ document.querySelectorAll('.tabs button[data-tab]').forEach(function(b){b.addEve
 })();</script>
 <!-- PWA-F1-02: service worker offline ringan -->
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});}</script>
+<style>/* PWA-F1-06: Tes Level mode tamu */
+#tl-overlay{position:fixed;inset:0;background:rgba(10,14,24,.94);z-index:9998;display:flex;flex-direction:column}
+#tl-overlay.hidden{display:none}
+#tl-overlay .tl-bar{background:var(--navy);color:#fff;display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:4px solid var(--gold)}
+#tl-overlay .tl-bar .tl-title{font-weight:700;margin-right:auto}
+#tl-overlay .tl-bar button{padding:8px 12px;border-radius:8px;border:1px solid #8892a6;background:#1c2536;color:#fff;cursor:pointer}
+.tl-wrap{flex:1;overflow:auto;padding:18px 14px 30px}
+.tl-card{max-width:560px;margin:0 auto;background:#fff;border-radius:18px;padding:24px 22px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.tl-prog{height:10px;background:#e6ebf4;border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.tl-prog i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .25s}
+.tl-q{font-size:1.15rem;font-weight:700;color:var(--navy);margin:6px 0 16px;line-height:1.55}
+.tl-opt{display:block;width:100%;text-align:left;margin:0 0 10px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:1rem;cursor:pointer}
+.tl-opt.sel{border-color:var(--gold);background:#fff7dd}
+.tl-band{font-size:1.5rem;font-weight:800;color:var(--navy);margin:4px 0 8px}
+</style>
+<!-- PWA-F1-06: Tes Level publik mode tamu -->
+<div id="tl-overlay" class="hidden" role="dialog" aria-label="Tes Level Bahasa Jepang">
+  <div class="tl-bar"><span class="tl-title">📝 Tes Level Bahasa Jepang</span><button type="button" id="tl-close">Tutup ✕</button></div>
+  <div class="tl-wrap"><div class="tl-card" id="tl-card"></div></div>
+</div>
+<script>/* PWA-F1-06: Tes Level mode tamu — tanpa login, tanpa tulisan ke Supabase */
+var TL_DATA = {"questions": [{"id": 1, "section": "B1", "q": "Bacaan huruf 「き」 adalah…", "options": ["sa", "ki", "ku", "ko"], "key": 1}, {"id": 2, "section": "B1", "q": "Kata 「ジュース」 (katakana) artinya…", "options": ["kopi", "jus", "susu", "teh"], "key": 1}, {"id": 3, "section": "B1", "q": "「はじめまして」 diucapkan saat…", "options": ["berpisah", "pertama kali bertemu", "berterima kasih", "meminta maaf"], "key": 1}, {"id": 4, "section": "B1", "q": "Lengkapi: わたし（　）アニです。", "options": ["は", "が", "を", "に"], "key": 0}, {"id": 5, "section": "B1", "q": "「Saya berasal dari Indonesia」 dalam Bahasa Jepang:", "options": ["わたしは インドネシアじんです", "インドネシアから きました", "インドネシアへ いきます", "インドネシアに います"], "key": 1}, {"id": 6, "section": "B2", "q": "Bentuk て dari 「かいます」 adalah…", "options": ["かって", "かいて", "かえて", "かわって"], "key": 0}, {"id": 7, "section": "B2", "q": "「Ingin pergi ke Jepang」:", "options": ["にほんへ いきたいです", "にほんへ いきます", "にほんへ いきました", "にほんへ いくでしょう"], "key": 0}, {"id": 8, "section": "B2", "q": "Yang berarti \"lebih besar\":", "options": ["これより おおきいです", "これから おおきいです", "これまで おおきいです", "これだけ おおきいです"], "key": 0}, {"id": 9, "section": "B2", "q": "「Harus belajar」:", "options": ["べんきょうしたい", "べんきょうしなければなりません", "べんきょうできます", "べんきょうしました"], "key": 1}, {"id": 10, "section": "B2", "q": "Bentuk lampau sopan dari 「たべます」:", "options": ["たべます", "たべて", "たべました", "たべたい"], "key": 2}, {"id": 11, "section": "B3", "q": "Kalimat yang tepat untuk menjelaskan alasan secara sopan:", "options": ["おそくなったんです", "おそくなります", "おそくたいです", "おそくなれ"], "key": 0}, {"id": 12, "section": "B3", "q": "「Bisa berenang」 (bentuk potensial):", "options": ["およぎます", "およげます", "およがれます", "およがせます"], "key": 1}, {"id": 13, "section": "B3", "q": "「Walaupun hujan, tetap pergi」:", "options": ["あめが ふっても いきます", "あめが ふると いきます", "あめが ふれば いきます", "あめが ふったら いきます"], "key": 0}, {"id": 14, "section": "B3", "q": "Bentuk hormat dari 「いいます」:", "options": ["おっしゃいます", "ごらんになります", "なさいます", "まいります"], "key": 0}, {"id": 15, "section": "B3", "q": "「Sepertinya akan hujan」:", "options": ["あめが ふりそうです", "あめが ふりたいです", "あめが ふれます", "あめが ふらせます"], "key": 0}], "interest": ["Kaigo", "Restoran", "Pengolahan Makanan", "Perhotelan", "Pertanian & Peternakan", "Belum tahu"]};
+var TL_BAND_TEXT = {
+  FONDASI: "Kita mulai dari fondasi, ya — huruf kana dulu, pelan-pelan sampai lancar. Rekomendasi kami: Kelas N5 dari Fondasi.",
+  N5: "Fondasi Minasan sudah ada. Rekomendasi kami: Kelas N5 — kita percepat bagian awalnya, lalu tuntas Bab 1–25.",
+  N4: "Level Minasan terukur di gerbang N4. Rekomendasi kami: Kelas N4.",
+  N3: "Hasil Minasan kuat — kandidat Kelas N3. Penempatan finalnya kami pastikan dengan tes penempatan penuh di awal kelas, supaya benar-benar pas."
+};
+var TL_BAND_LABEL = {FONDASI: "Fondasi", N5: "N5", N4: "N4", N3: "Kandidat N3"};
+var TL_A_TEXT = "Hasil Minasan unik: tata bahasa tingkat menengahnya sudah kuat, tetapi fondasi huruf kananya belum kokoh — dan semua materi kelas kami memakai huruf Jepang sejak pertemuan pertama. Pita Minasan: FONDASI, dengan jalur cepat. Begitu kana terkonfirmasi kuat pada konsultasi penempatan, Minasan langsung masuk arus Bab kelas N5 tanpa mengulang bagian yang sudah dikuasai.";
+var TL_B_TEXT = "Hasil Minasan unik: jawaban tingkat lanjutnya kuat, tetapi ada lubang di tata bahasa tingkat menengah — dan lubang itu menentukan kuatnya bangunan di atasnya. Pita Minasan: N4, untuk menambal fondasi menengahnya secara sistematis. Penempatan final dikonfirmasi lewat tes penempatan penuh di awal kelas — bila hasilnya membuktikan level Minasan lebih tinggi, Minasan langsung naik ke kandidat N3.";
+var TL_B_KANA = "Fondasi huruf kana Minasan juga akan kami cek dan kuatkan di awal, supaya tidak menghambat.";
+var TL_UNEVEN = "Hasil tesmu tidak merata antar-bagian — penempatan final akan kami konfirmasi lagi supaya kelasnya pas.";
+function tlEvaluate(b1, b2, b3){
+  var profil = null, band;
+  if(b1 <= 2 && b2 >= 3){ profil = "a"; band = "FONDASI"; }
+  else if(b2 <= 2 && b3 >= 3){ profil = "b"; band = "N4"; }
+  else if(b1 <= 2){ band = "FONDASI"; }
+  else if(b1 >= 3 && b2 <= 2){ band = "N5"; }
+  else if(b2 >= 3 && b3 <= 2){ band = "N4"; }
+  else { band = "N3"; }
+  var uneven = false;
+  if(!profil && ((b3 >= 3 && band !== "N3") || (b1 <= 2 && b2 >= 3))) uneven = true;
+  return {band: band, profil: profil, uneven: uneven, b1: b1, b2: b2, b3: b3};
+}
+function tlShuffle(arr){
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+var tlState = null;
+function tlEsc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function tlOpen(){
+  document.getElementById('tl-overlay').classList.remove('hidden');
+  tlState = {step: -1, items: [], answers: [], interest: null, picked: null};
+  TL_DATA.questions.forEach(function(q){
+    var order = tlShuffle(q.options.map(function(_, i){ return i; }));
+    tlState.items.push({q: q, order: order, keyPos: order.indexOf(q.key)});
+  });
+  tlRenderIntro();
+}
+function tlClose(){ document.getElementById('tl-overlay').classList.add('hidden'); }
+function tlRenderIntro(){
+  document.getElementById('tl-card').innerHTML =
+    '<p class="note">Mandiri Academy · Tes Level</p><h2 style="margin:4px 0 10px;color:var(--navy)">Tes Level Bahasa Jepang</h2>' +
+    '<p>Mari kita ukur level bahasa Jepang kita lewat 15 soal singkat — tanpa perlu masuk dulu. Di akhir, kita juga menanyakan bidang kerja yang diminati (tidak dinilai).</p>' +
+    '<p class="note">Hasil mode tamu menampilkan perkiraan level dan ringkasan rekomendasi. Hasil lengkap beserta simpanan progresnya tersedia sesudah masuk dengan email terdaftar.</p>' +
+    '<button class="primary" type="button" id="tl-start" style="width:100%">Mulai Tes</button>';
+  document.getElementById('tl-start').addEventListener('click', function(){ tlState.step = 0; tlRenderQ(); });
+}
+function tlProgress(){
+  var total = TL_DATA.questions.length + 1;
+  var done = tlState.step < 0 ? 0 : tlState.step;
+  return '<p class="note">Soal ' + Math.min(done + 1, total) + ' dari ' + total + '</p><div class="tl-prog"><i style="width:' + Math.round(done / total * 100) + '%"></i></div>';
+}
+function tlRenderQ(){
+  var card = document.getElementById('tl-card');
+  tlState.picked = null;
+  if(tlState.step < TL_DATA.questions.length){
+    var it = tlState.items[tlState.step];
+    var secName = {B1: "Bagian 1 · Fondasi & Awal N5", B2: "Bagian 2 · N5 Akhir & N4", B3: "Bagian 3 · N4 Akhir & N3"}[it.q.section];
+    var h = tlProgress() + '<p class="note">' + secName + '</p><p class="tl-q">' + tlEsc(it.q.q) + '</p>';
+    it.order.forEach(function(origIdx, pos){
+      h += '<button type="button" class="tl-opt" data-pos="' + pos + '">' + tlEsc(it.q.options[origIdx]) + '</button>';
+    });
+    h += '<button class="primary" type="button" id="tl-next" style="width:100%" disabled>Lanjut</button>';
+    card.innerHTML = h;
+  } else {
+    var h2 = tlProgress() + '<p class="note">Terakhir · tidak dinilai</p><p class="tl-q">Bidang kerja di Jepang yang paling diminati:</p>';
+    TL_DATA.interest.forEach(function(name, i){
+      h2 += '<button type="button" class="tl-opt" data-pos="' + i + '">' + tlEsc(name) + '</button>';
+    });
+    h2 += '<button class="primary" type="button" id="tl-next" style="width:100%" disabled>Lihat Hasil</button>';
+    card.innerHTML = h2;
+  }
+  card.querySelectorAll('.tl-opt').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      card.querySelectorAll('.tl-opt').forEach(function(b){ b.classList.remove('sel'); });
+      btn.classList.add('sel');
+      tlState.picked = parseInt(btn.dataset.pos, 10);
+      document.getElementById('tl-next').disabled = false;
+    });
+  });
+  document.getElementById('tl-next').addEventListener('click', function(){
+    if(tlState.picked === null) return;
+    if(tlState.step < TL_DATA.questions.length){
+      tlState.answers[tlState.step] = (tlState.picked === tlState.items[tlState.step].keyPos);
+      tlState.step++;
+      tlRenderQ();
+    } else {
+      tlState.interest = TL_DATA.interest[tlState.picked];
+      tlRenderResult();
+    }
+  });
+}
+function tlRenderResult(){
+  var b = [0, 0, 0];
+  tlState.answers.forEach(function(ok, i){ if(ok) b[i < 5 ? 0 : (i < 10 ? 1 : 2)]++; });
+  var r = tlEvaluate(b[0], b[1], b[2]);
+  var score = tlState.answers.filter(Boolean).length;
+  var label = TL_BAND_LABEL[r.band];
+  if(r.profil === "a") label = "Fondasi — Jalur Cepat";
+  if(r.profil === "b") label = "N4 — dengan Gerbang Tes Penempatan";
+  var h = '<p class="note">Hasil Tes Level kita (mode tamu)</p><p class="tl-band">' + label + '</p>' +
+    '<p>Skor kita: <strong>' + score + ' dari 15</strong> soal benar.</p>';
+  if(r.profil === "a"){ h += '<p>' + TL_A_TEXT + '</p>'; }
+  else if(r.profil === "b"){ h += '<p>' + (b[0] <= 2 ? TL_B_KANA + ' ' : '') + TL_B_TEXT + '</p>'; }
+  else { h += '<p>' + TL_BAND_TEXT[r.band] + '</p>'; if(r.uneven) h += '<p class="note">' + TL_UNEVEN + '</p>'; }
+  if(tlState.interest && tlState.interest !== "Belum tahu"){
+    h += '<p>Minat bidang kita: <strong>' + tlEsc(tlState.interest) + '</strong> — kami sarankan juga jalur Kelas SSW bidang itu, berjalan paralel atau sesudah level bahasanya siap.</p>';
+  } else if(tlState.interest === "Belum tahu"){
+    h += '<p>Untuk bidang kerjanya, mari kita jelajahi dulu materi SSW di Komunitas Belajar — pelan-pelan sampai ketemu yang paling pas.</p>';
+  }
+  h += '<p class="note">Hasil lengkap — peta jalur belajar dan simpanan hasil di profil kita — tersedia sesudah masuk. Mari masuk dengan email terdaftar, atau isi Form Pendaftaran Kelas dulu bila belum terdaftar.</p>' +
+    '<button class="primary" type="button" id="tl-login" style="width:100%">Masuk untuk Hasil Lengkap</button>' +
+    '<p style="margin-top:10px"><button type="button" id="tl-retry" style="width:100%">Ulangi Tes</button></p>';
+  document.getElementById('tl-card').innerHTML = h;
+  document.getElementById('tl-login').addEventListener('click', function(){ tlClose(); var f = document.getElementById('login-form-box'); if(f) f.scrollIntoView({behavior: 'smooth'}); });
+  document.getElementById('tl-retry').addEventListener('click', tlOpen);
+}
+document.getElementById('tl-close').addEventListener('click', tlClose);
+var tlEntry = document.getElementById('tl-entry-btn'); if(tlEntry) tlEntry.addEventListener('click', tlOpen);
+var tlTab = document.getElementById('tl-tab-btn'); if(tlTab) tlTab.addEventListener('click', tlOpen);
+if(location.hash === '#tes-level'){ tlOpen(); }
+window.__tlEvaluate = tlEvaluate; window.__tlData = TL_DATA;
+</script>
+
 </body>
 </html>
