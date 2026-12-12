@@ -1,6 +1,6 @@
 /* ============================================================================
-* CV Generator MTGI — modul render format mitra (Increment 1, 12 Des 2026)
-* Mengisi TEMPLATE KANONIS mitra (templates.js, base64) dari payload form web
+* CV Generator MTGI — modul render format resmi (Increment 1, 12 Des 2026)
+* Mengisi TEMPLATE KANONIS format resmi (templates.js, base64) dari payload form web
 * memakai peta sel produksi agent MTGI:
 * - JPC: jpc-format-fill/build.py (bedah XML; HIST_GROUPS/QUAL_GROUPS)
 * - Jinzainesia: rirekisho/render_cv_jinzainesia.py + cv_baku.py (frasa baku)
