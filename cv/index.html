@@ -38,6 +38,9 @@
   .radio-cards label{ margin:0; border:1.5px solid var(--line); border-radius:12px; padding:14px 12px; cursor:pointer; font-size:15px; }
   .radio-cards input{ width:auto; margin-right:8px; }
   .radio-cards label.sel{ border-color:var(--navy); background:#eef2fb; }
+  .radio-cards.one{ grid-template-columns:1fr; }
+  .chk{ display:flex; gap:9px; align-items:flex-start; font-weight:400; font-size:14.5px; border:1.5px dashed var(--line); border-radius:10px; padding:11px 12px; margin-top:10px; cursor:pointer; }
+  .chk input{ width:auto; margin-top:3px; }
   .dyn{ border:1px dashed var(--line); border-radius:12px; padding:12px; margin-top:12px; }
   .dyn h3{ margin:0 0 4px; font-size:14.5px; color:var(--navy); }
   .btn{ display:inline-block; border:none; cursor:pointer; border-radius:11px; padding:13px 20px; font-size:16px; font-weight:700; }
@@ -70,6 +73,12 @@
     <div class="radio-cards">
       <label id="card-jepang"><input type="radio" name="cabang" value="jepang"> 🇯🇵 Sudah di Jepang</label>
       <label id="card-indonesia"><input type="radio" name="cabang" value="indonesia"> 🇮🇩 Di Indonesia</label>
+    </div>
+    <label>Jalur yang Anda tuju <span class="bdg b-w">Wajib</span><span class="hint">Pilih sesuai keadaan Anda sekarang — pilihan ini menentukan pertanyaan wajib di langkah berikutnya. Boleh berubah di kemudian hari.</span></label>
+    <div class="radio-cards one">
+      <label id="card-jalur-tokutei"><input type="radio" name="jalur" value="tokutei"> <b>Tokutei Ginou</b> — punya sertifikat bahasa Jepang &amp; SSW</label>
+      <label id="card-jalur-gijinkoku"><input type="radio" name="jalur" value="gijinkoku"> <b>Gijinkoku</b> — jalur profesional untuk lulusan sarjana/sederajat (tanpa SSW)</label>
+      <label id="card-jalur-persiapan"><input type="radio" name="jalur" value="persiapan"> <b>Belum tahu / masih persiapan</b> — belum punya sertifikat, sedang belajar</label>
     </div>
     <label>Nama lengkap <span class="bdg b-w">Wajib</span></label>
     <input id="f-nama" autocomplete="name" placeholder="Contoh: BUDI SANTOSO">
@@ -175,9 +184,9 @@
       <div><label>Total lama tinggal di Jepang <span class="bdg b-o">Opsional</span><span class="hint">Wajib diisi bila Anda pernah tinggal / magang di Jepang.</span></label><input id="f-total_tinggal_jp" placeholder="Contoh: 3 tahun"></div>
       <div><label>Total masa Tokutei Ginou 1 (TG1) <span class="bdg b-o">Opsional</span><span class="hint">Wajib diisi bila Anda pernah tinggal / magang di Jepang.</span></label><input id="f-total_tg1" placeholder="Contoh: 2 tahun"></div>
     </div>
-    <label>Sertifikat Bahasa Jepang <span class="bdg b-w">Wajib</span></label>
+    <label>Sertifikat Bahasa Jepang <span class="bdg b-w" id="bdg-bahasa">Wajib</span><span class="hint" id="hint-bahasa">Pilih sertifikat yang benar-benar Anda miliki.</span></label>
     <div class="row3">
-      <div><select id="f-bahasa-jenis"><option value="">— Pilih —</option><option>JLPT</option><option>JFT-Basic</option><option>JPT</option><option>Tidak ada</option></select></div>
+      <div><select id="f-bahasa-jenis"><option value="">— Pilih —</option><option>JLPT</option><option>JFT-Basic</option><option>JPT</option><option>Belum ada sertifikat</option><option>Belum punya — sedang belajar/persiapan</option></select></div>
       <div><select id="f-bahasa-level"><option value="">Level</option></select></div>
       <div><input id="f-bahasa-skor" placeholder="Skor (bila ada)"></div>
     </div>
@@ -187,11 +196,16 @@
     </div>
     <label>Bahasa lain yang dikuasai <span class="bdg b-o">Opsional</span></label>
     <input id="f-bahasa_lain" placeholder="Contoh: Inggris">
-    <label>Sertifikat SSW (Tokutei Ginou) — bidang <span class="bdg b-w">Wajib</span></label>
+    <div id="ssw-wrap">
+    <label>Sertifikat SSW (Tokutei Ginou) — bidang <span class="bdg b-w" id="bdg-ssw">Wajib</span><span class="hint" id="hint-ssw"></span></label>
     <div class="row3">
       <div><input id="f-ssw-bidang" placeholder="Bidang, contoh: Pertanian"></div>
       <div><input id="f-ssw-tahun" type="number" min="1990" max="2100" placeholder="Tahun lulus"></div>
       <div><input id="f-ssw-bulan" type="number" min="1" max="12" placeholder="Bulan"></div>
+    </div>
+    <div id="ssw-belum-wrap" style="display:none;">
+      <label class="chk"><input type="checkbox" id="f-ssw-belum"> <span><b>Belum punya sertifikat SSW</b> — sedang belajar / persiapan. Centang ini bila Anda belum lulus ujian SSW; formulir tetap bisa dikirim.</span></label>
+    </div>
     </div>
     <label>Sertifikat Senmonkyuu / Hyoukachousho (khusus mantan magang) <span class="bdg b-o">Opsional</span></label>
     <div class="row3">
@@ -207,6 +221,7 @@
   <section class="card" data-step="5">
     <h2>Riwayat Sekolah</h2>
     <p class="sub">Minimal 1 sekolah. Dari yang paling lama sampai terakhir (maksimal 4 sekolah).</p>
+    <p class="note" id="edu-jurusan-note" style="display:none;">Jalur <b>Gijinkoku</b>: pendidikan terakhir &amp; jurusan / bidang studinya wajib diisi — tulis jurusan pada baris sekolah terakhir.</p>
     <div id="pendidikan-wrap"></div>
     <button type="button" class="btn btn-ghost btn-small" id="btn-add-pendidikan">+ Tambah sekolah</button>
   </section>
@@ -266,8 +281,10 @@
     <input type="file" id="d-paspor" accept="image/*,.pdf">
     <label>Sertifikat bahasa (JLPT/JFT/JPT) <span class="bdg b-o">Opsional</span></label>
     <input type="file" id="d-sertifikat_bahasa" accept="image/*,.pdf">
+    <div id="dok-ssw-wrap">
     <label>Sertifikat SSW <span class="bdg b-o">Opsional</span></label>
     <input type="file" id="d-sertifikat_ssw" accept="image/*,.pdf">
+    </div>
   </section>
 
   <!-- BAGIAN 9: SUSUNAN KELUARGA -->
@@ -312,7 +329,7 @@
 var SUPABASE_CFG = { url: 'https://wqasnzrshrxgrfeaxtom.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndxYXNuenJzaHJ4Z3JmZWF4dG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NDQyMDYsImV4cCI6MjExMDMyMDIwNn0.bwxB0EosuETkOncXV26Lh4JpeN_frUPtJBmnURqSdq4' };
 var STEP_NAMES = ['Cabang & Identitas','Kontak & Alamat','Keluarga & Fisik','Visa & Kualifikasi','Pendidikan','Riwayat Kerja','Pekerjaan Kini','Dokumen','Susunan Keluarga','Kirim'];
 var TOTAL_STEP = 10;
-var step = 1, cabang = '';
+var step = 1, cabang = '', jalur = '';
 var $ = function (id) { return document.getElementById(id); };
 var val = function (id) { var e = $(id); return e ? e.value.trim() : ''; };
 
@@ -376,6 +393,41 @@ function cabangChanged() {
   terapkanCabang();
 }
 document.querySelectorAll('input[name="cabang"]').forEach(function (r) { r.addEventListener('change', cabangChanged); });
+
+/* ---------- JALUR: tokutei / gijinkoku / persiapan ---------- */
+function labelJalur(j) { return j === 'gijinkoku' ? 'Gijinkoku' : (j === 'persiapan' ? 'Belum tahu / Persiapan' : 'Tokutei Ginou'); }
+function terapkanSswBelum() {
+  var c = jalur === 'persiapan' && $('f-ssw-belum').checked;
+  $('f-ssw-bidang').disabled = c; $('f-ssw-tahun').disabled = c; $('f-ssw-bulan').disabled = c;
+}
+function terapkanJalur() {
+  /* Gijinkoku tidak memakai SSW sama sekali: seksi SSW + unggahan sertifikat SSW disembunyikan */
+  $('ssw-wrap').style.display = jalur === 'gijinkoku' ? 'none' : '';
+  $('dok-ssw-wrap').style.display = jalur === 'gijinkoku' ? 'none' : '';
+  /* Persiapan: SSW boleh dijawab "Belum punya" lewat centang */
+  $('ssw-belum-wrap').style.display = jalur === 'persiapan' ? '' : 'none';
+  $('edu-jurusan-note').style.display = jalur === 'gijinkoku' ? '' : 'none';
+  $('bdg-ssw').textContent = jalur === 'persiapan' ? 'Wajib / Belum punya' : 'Wajib';
+  $('hint-bahasa').textContent = jalur === 'gijinkoku'
+    ? 'Pilih level bahasa Anda. Bila belum punya sertifikat, pilih "Belum ada sertifikat" — jalur Gijinkoku tidak mewajibkan sertifikat bahasa; unggahan sertifikat tetap opsional.'
+    : (jalur === 'persiapan'
+      ? 'Bila belum punya sertifikat, pilih "Belum punya — sedang belajar/persiapan". Pilihan itu tetap bisa dikirim — Anda masuk jalur persiapan.'
+      : 'Pilih sertifikat yang benar-benar Anda miliki.');
+  $('hint-ssw').textContent = jalur === 'persiapan'
+    ? 'Isi bidang SSW bila sudah lulus ujian, atau centang "Belum punya" di bawah.'
+    : '';
+  terapkanSswBelum();
+}
+function jalurChanged() {
+  var r = document.querySelector('input[name="jalur"]:checked');
+  jalur = r ? r.value : '';
+  ['tokutei', 'gijinkoku', 'persiapan'].forEach(function (j) {
+    $('card-jalur-' + j).classList.toggle('sel', jalur === j);
+  });
+  terapkanJalur();
+}
+document.querySelectorAll('input[name="jalur"]').forEach(function (r) { r.addEventListener('change', jalurChanged); });
+$('f-ssw-belum').addEventListener('change', terapkanSswBelum);
 $('f-riwayat_magang').addEventListener('input', terapkanCabang);
 $('f-riwayat_magang').addEventListener('change', terapkanCabang);
 
@@ -392,6 +444,7 @@ function dynRow(kind, idx) {
   var d = document.createElement('div'); d.className = 'dyn'; d.dataset.kind = kind;
   if (kind === 'pendidikan') {
     d.innerHTML = '<h3>Sekolah</h3><label>Nama sekolah</label><input class="p-sekolah" placeholder="Contoh: SMK Negeri 1 Jakarta">'
+      + '<label>Jurusan / bidang studi</label><input class="p-jurusan" placeholder="Contoh: Teknik Informatika / Sastra Jepang">'
       + '<div class="row2"><div><label>Mulai (tahun-bulan)</label><input class="p-mulai" type="month"></div>'
       + '<div><label>Selesai (tahun-bulan)</label><input class="p-selesai" type="month"></div></div>';
   } else if (kind === 'pekerjaan') {
@@ -457,6 +510,7 @@ function validasi(n) {
   function wajib(id, pesan) { if (!val(id)) { alert(pesan); var e = $(id); if (e) e.focus(); return false; } return true; }
   if (n === 1) {
     if (!cabang) { alert('Pilih dulu: Anda tinggal di Jepang atau di Indonesia.'); return false; }
+    if (!jalur) { alert('Pilih jalur yang Anda tuju: Tokutei Ginou, Gijinkoku, atau Belum tahu / masih persiapan.'); return false; }
     if (!wajib('f-nama', 'Nama lengkap wajib diisi.')) return false;
     if (!wajib('f-katakana', 'Nama dalam katakana wajib diisi.')) return false;
     if (!wajib('f-gender', 'Jenis kelamin wajib dipilih.')) return false;
@@ -494,14 +548,27 @@ function validasi(n) {
       if (!wajib('f-total_tinggal_jp', 'Total lama tinggal di Jepang wajib diisi bila Anda pernah tinggal / magang di Jepang.')) return false;
       if (!wajib('f-total_tg1', 'Total masa Tokutei Ginou 1 wajib diisi bila Anda pernah tinggal / magang di Jepang (isi "0" bila belum pernah TG1).')) return false;
     }
-    if (!wajib('f-bahasa-jenis', 'Pilih sertifikat bahasa Jepang Anda (atau "Tidak ada").')) return false;
+    /* Bahasa: pilihan keadaan wajib untuk semua jalur. Gijinkoku boleh "Belum ada
+       sertifikat"; persiapan boleh "Belum punya — sedang belajar/persiapan". */
+    if (!wajib('f-bahasa-jenis', 'Pilih keadaan sertifikat bahasa Jepang Anda.')) return false;
     var jb = val('f-bahasa-jenis');
     if ((jb === 'JLPT' || jb === 'JFT-Basic') && !wajib('f-bahasa-level', 'Level bahasa wajib dipilih.')) return false;
-    if (!wajib('f-ssw-bidang', 'Bidang SSW wajib diisi (bidang sertifikat Tokutei Ginou yang Anda miliki).')) return false;
+    /* SSW: wajib hanya untuk Tokutei. Gijinkoku tidak ditanya sama sekali.
+       Persiapan terpenuhi lewat bidang terisi ATAU centang "Belum punya". */
+    if (jalur !== 'gijinkoku') {
+      var sswOk = !!val('f-ssw-bidang') || (jalur === 'persiapan' && $('f-ssw-belum').checked);
+      if (!sswOk) {
+        alert(jalur === 'persiapan'
+          ? 'Bidang SSW wajib diisi bila sudah lulus, atau centang "Belum punya sertifikat SSW" bila Anda masih persiapan.'
+          : 'Bidang SSW wajib diisi (bidang sertifikat Tokutei Ginou yang Anda miliki).');
+        $('f-ssw-bidang').focus(); return false;
+      }
+    }
   }
   if (n === 5) {
-    var edu = kumpulDyn('pendidikan', 'pendidikan-wrap', [['p-sekolah', 'sekolah'], ['p-mulai', 'mulai'], ['p-selesai', 'selesai']]);
+    var edu = kumpulDyn('pendidikan', 'pendidikan-wrap', [['p-sekolah', 'sekolah'], ['p-jurusan', 'jurusan'], ['p-mulai', 'mulai'], ['p-selesai', 'selesai']]);
     if (!edu.length || !edu[0].sekolah) { alert('Riwayat sekolah wajib diisi minimal 1 sekolah.'); return false; }
+    if (jalur === 'gijinkoku' && !edu[edu.length - 1].jurusan) { alert('Untuk jalur Gijinkoku, jurusan / bidang studi pada pendidikan terakhir (baris sekolah terakhir) wajib diisi.'); return false; }
   }
   if (n === 6) {
     var kerja = kumpulDyn('pekerjaan', 'pekerjaan-wrap', [['k-perusahaan', 'perusahaan'], ['k-posisi', 'posisi'], ['k-mulai', 'mulai'], ['k-selesai', 'selesai'], ['k-tempat', 'tempat']]);
@@ -532,8 +599,10 @@ $('btn-next').addEventListener('click', function () { if (validasi(step)) showSt
 $('btn-back').addEventListener('click', function () { showStep(Math.max(1, step - 1)); });
 
 function kumpulPayload() {
+  var sswBelum = jalur === 'persiapan' && $('f-ssw-belum').checked;
   return {
     cabang: cabang,
+    jalur: jalur,
     nama: val('f-nama'), katakana: val('f-katakana'), gender: val('f-gender'),
     tanggal_lahir: val('f-tanggal_lahir'), tempat_lahir: val('f-tempat_lahir'),
     kewarganegaraan: val('f-kewarganegaraan') || 'Indonesia',
@@ -555,10 +624,10 @@ function kumpulPayload() {
     riwayat_magang: val('f-riwayat_magang'), total_tinggal_jp: val('f-total_tinggal_jp'), total_tg1: val('f-total_tg1'),
     bahasa: { jenis: val('f-bahasa-jenis'), level: val('f-bahasa-level'), skor: val('f-bahasa-skor'), tahun_lulus: val('f-bahasa-tahun'), bulan_lulus: val('f-bahasa-bulan') },
     bahasa_lain: val('f-bahasa_lain'),
-    ssw: { bidang: val('f-ssw-bidang'), tahun_lulus: val('f-ssw-tahun'), bulan_lulus: val('f-ssw-bulan') },
+    ssw: { bidang: sswBelum ? '' : val('f-ssw-bidang'), tahun_lulus: sswBelum ? '' : val('f-ssw-tahun'), bulan_lulus: sswBelum ? '' : val('f-ssw-bulan'), belum_punya: sswBelum },
     senmonkyuu: { ada: val('f-senmonkyuu-ada') === 'ada', bidang: val('f-senmonkyuu-bidang'), tahun_lulus: val('f-senmonkyuu-tahun'), bulan_lulus: '' },
     sertifikat_lain: kumpulDyn('sertifikat', 'sertifikat-lain-wrap', [['s-nama', 'nama'], ['s-tahun', 'tahun_lulus'], ['s-bulan', 'bulan_lulus']]),
-    pendidikan: kumpulDyn('pendidikan', 'pendidikan-wrap', [['p-sekolah', 'sekolah'], ['p-mulai', 'mulai'], ['p-selesai', 'selesai']]),
+    pendidikan: kumpulDyn('pendidikan', 'pendidikan-wrap', [['p-sekolah', 'sekolah'], ['p-jurusan', 'jurusan'], ['p-mulai', 'mulai'], ['p-selesai', 'selesai']]),
     pekerjaan: kumpulDyn('pekerjaan', 'pekerjaan-wrap', [['k-perusahaan', 'perusahaan'], ['k-posisi', 'posisi'], ['k-mulai', 'mulai'], ['k-selesai', 'selesai'], ['k-tempat', 'tempat']]),
     pekerjaan_kini: {
       perusahaan: val('f-pk-perusahaan'), jenis: val('f-pk-jenis'),
@@ -577,11 +646,12 @@ function renderRingkasan() {
   function baris(k, v) { return v ? '<div><b>' + k + ':</b> ' + String(v).replace(/</g, '&lt;') + '</div>' : ''; }
   $('ringkasan').innerHTML =
     baris('Domisili', cabang === 'jepang' ? 'Di Jepang' : 'Di Indonesia') +
+    baris('Jalur', labelJalur(p.jalur)) +
     baris('Nama', p.nama + ' (' + p.katakana + ')') +
     baris('Tanggal lahir', p.tanggal_lahir) +
     baris('WhatsApp', p.wa) + baris('E-mail', p.email) +
     baris('Bahasa Jepang', (p.bahasa.jenis || '') + ' ' + (p.bahasa.level || '')) +
-    baris('SSW', p.ssw.bidang) +
+    baris('SSW', p.jalur === 'gijinkoku' ? '' : (p.ssw.belum_punya ? 'Belum punya — persiapan' : p.ssw.bidang)) +
     baris('Pekerjaan dicari', p.pekerjaan_dicari) +
     baris('Sekolah diisi', p.pendidikan.length + ' sekolah') +
     baris('Pekerjaan diisi', p.pekerjaan.length + ' pekerjaan') +
@@ -648,6 +718,7 @@ $('btn-kirim').addEventListener('click', function () {
   });
 });
 cabangChanged();
+jalurChanged();
 showStep(1);
 </script>
 </body>

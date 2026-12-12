@@ -29,6 +29,10 @@
   .rowbtns{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
   .kv{ font-size:14px; line-height:1.7; }
   .kv b{ color:var(--navy2); }
+  .jalur{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:9px; white-space:nowrap; }
+  .j-tokutei{ background:#e3ebff; color:#1d3470; border:1px solid #b9c8f2; }
+  .j-gijinkoku{ background:#e6f4ea; color:#1e7d46; border:1px solid #a9d8ba; }
+  .j-persiapan{ background:#fdf3d7; color:#7a5b00; border:1px solid #ecd28a; }
   [hidden]{ display:none !important; }
 </style>
 </head>
@@ -58,7 +62,7 @@
       <p class="err" id="list-err"></p>
       <div style="overflow-x:auto;">
       <table>
-        <thead><tr><th>Waktu (JST)</th><th>Nomor Terima</th><th>Nama</th><th>Cabang</th><th>WA</th><th></th></tr></thead>
+        <thead><tr><th>Waktu (JST)</th><th>Nomor Terima</th><th>Nama</th><th>Cabang</th><th>Jalur</th><th>WA</th><th></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
       </div>
@@ -119,17 +123,26 @@ function headers() {
 }
 function esc(s) { return String(s == null ? '' : s).replace(/</g, '&lt;'); }
 
+function lencanaJalur(j) {
+  if (j === 'gijinkoku') return '<span class="jalur j-gijinkoku">Gijinkoku</span>';
+  if (j === 'persiapan') return '<span class="jalur j-persiapan">Persiapan</span>';
+  if (j === 'tokutei') return '<span class="jalur j-tokutei">Tokutei Ginou</span>';
+  return '<span class="mut">—</span>';
+}
+function labelJalurPanjang(j) {
+  return j === 'gijinkoku' ? 'Gijinkoku' : (j === 'persiapan' ? 'Belum tahu / Persiapan' : (j === 'tokutei' ? 'Tokutei Ginou' : ''));
+}
 function muatDaftar() {
   $('list-err').textContent = '';
-  fetch(SUPABASE_CFG.url + '/rest/v1/cv_submissions?select=id,receipt_no,nama,wa,email,cabang,created_at&order=created_at.desc&limit=100', { headers: headers() })
+  fetch(SUPABASE_CFG.url + '/rest/v1/cv_submissions?select=id,receipt_no,nama,wa,email,cabang,payload,created_at&order=created_at.desc&limit=100', { headers: headers() })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (rows) {
       $('tbody').innerHTML = rows.map(function (r) {
         var t = new Date(r.created_at);
         var jst = t.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour12: false });
-        return '<tr><td>' + esc(jst) + '</td><td>' + esc(r.receipt_no) + '</td><td><b>' + esc(r.nama) + '</b></td><td>' + (r.cabang === 'jepang' ? 'Di Jepang' : 'Di Indonesia') + '</td><td>' + esc(r.wa || '') + '</td>'
+        return '<tr><td>' + esc(jst) + '</td><td>' + esc(r.receipt_no) + '</td><td><b>' + esc(r.nama) + '</b></td><td>' + (r.cabang === 'jepang' ? 'Di Jepang' : 'Di Indonesia') + '</td><td>' + lencanaJalur(r.payload && r.payload.jalur) + '</td><td>' + esc(r.wa || '') + '</td>'
           + '<td><button class="btn btn-ghost" data-lihat="' + r.id + '">Lihat</button></td></tr>';
-      }).join('') || '<tr><td colspan="6" class="mut">Belum ada pengiriman.</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="mut">Belum ada pengiriman.</td></tr>';
       document.querySelectorAll('[data-lihat]').forEach(function (b) {
         b.addEventListener('click', function () { lihatDetail(b.getAttribute('data-lihat')); });
       });
@@ -148,11 +161,12 @@ function lihatDetail(id) {
       function baris(k, v) { return v ? '<div><b>' + k + ':</b> ' + esc(v) + '</div>' : ''; }
       $('detail-kv').innerHTML =
         baris('Cabang', current.cabang === 'jepang' ? 'Di Jepang' : 'Di Indonesia') +
+        baris('Jalur', labelJalurPanjang(p.jalur)) +
         baris('Katakana', p.katakana) + baris('Tanggal lahir', p.tanggal_lahir) +
         baris('E-mail', p.email) + baris('WhatsApp', p.wa) + baris('Telepon Jepang', p.telepon_jp) +
         baris('Alamat JP', p.alamat_jp && p.alamat_jp.alamat) +
         baris('Bahasa', ((p.bahasa || {}).jenis || '') + ' ' + ((p.bahasa || {}).level || '')) +
-        baris('SSW', (p.ssw || {}).bidang) +
+        baris('SSW', (p.ssw || {}).belum_punya ? 'Belum punya (persiapan)' : (p.ssw || {}).bidang) +
         baris('Sekolah', (p.pendidikan || []).length + ' entri') +
         baris('Pekerjaan', (p.pekerjaan || []).length + ' entri') +
         baris('Susunan keluarga', (p.keluarga || []).length + ' anggota');
