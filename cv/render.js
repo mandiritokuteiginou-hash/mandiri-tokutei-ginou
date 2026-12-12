@@ -1,0 +1,593 @@
+/* ============================================================================
+* CV Generator MTGI — modul render format mitra (Increment 1, 12 Des 2026)
+* Mengisi TEMPLATE KANONIS mitra (templates.js, base64) dari payload form web
+* memakai peta sel produksi agent MTGI:
+* - JPC: jpc-format-fill/build.py (bedah XML; HIST_GROUPS/QUAL_GROUPS)
+* - Jinzainesia: rirekisho/render_cv_jinzainesia.py + cv_baku.py (frasa baku)
+* - IPPS: diff templat v2 kosong vs berkas produksi terisi (12 Des 2026)
+* - MHLW: templat resmi MHLW (A4) — geometri sel dibaca dari sheet XML
+* Metode: bedah XML di dalam zip (JSZip) — gaya templat, gambar & tab lain
+* tidak berubah. Nilai ditulis sebagai inlineStr agar aman.
+* ========================================================================== */
+(function (global) {
+'use strict';
+
+/* ---------------- util dasar ---------------- */
+function b64ToBytes(b64) {
+var bin = atob(b64), arr = new Uint8Array(bin.length);
+for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+return arr;
+}
+function escXml(s) {
+return String(s == null? '': s)
+.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+.replace(/"/g, '&quot;');
+}
+function bersih(x) {
+var s = String(x == null? '': x).trim();
+return (s === '—' || s === '-' || s === '–')? '': s;
+}
+function parseYM(s) {
+if (!s) return null;
+var m = String(s).trim().match(/^(\d{4})(?:[-/](\d{1,2}))?/);
+if (!m) return null;
+return { y: parseInt(m[1], 10), m: m[2]? parseInt(m[2], 10): null};
+}
+function fmtYM(s) {
+var p = parseYM(s);
+if (!p) return '';
+return p.m? p.y + '年' + p.m + '月': p.y + '年';
+}
+function umurDari(dobStr, ref) {
+if (!dobStr) return '';
+var p = String(dobStr).split('-');
+if (p.length < 3) return '';
+var y = +p[0], m = +p[1], d = +p[2];
+var age = ref.getFullYear() - y - ((ref.getMonth() + 1 < m || (ref.getMonth() + 1 === m && ref.getDate() < d))? 1: 0);
+return age;
+}
+function genderJP(g) { return g === 'Laki-laki'? '男': (g === 'Perempuan'? '女': '');}
+var AGAMA_JP = { 'Islam': 'イスラム教', 'Kristen': 'キリスト教', 'Katolik': 'カトリック', 'Protestan': 'プロテスタント', 'Hindu': 'ヒンドゥー教', 'Buddha': '仏教', 'Konghucu': '儒教'};
+function agamaJP(a) { return AGAMA_JP[a] || bersih(a);}
+function cleanPhone(raw) { return String(raw || '').replace(/[^0-9+]/g, '');}
+
+/* ---------------- baris riwayat (pola edu_lines/job_lines JPC) -------- */
+function eduLines(entries) {
+var lines = [];
+(entries || []).forEach(function (e) {
+var name = bersih(e.sekolah);
+if (!name) return;
+var mi = parseYM(e.mulai), si = parseYM(e.selesai);
+if (mi && si) { lines.push({ ym: mi, text: name + '　入学'}); lines.push({ ym: si, text: name + '　卒業'});}
+else if (si) lines.push({ ym: si, text: name + '　卒業'});
+else if (mi) lines.push({ ym: mi, text: name + '　入学'});
+else lines.push({ ym: null, text: name + '　卒業'});
+});
+return lines;
+}
+function jobLines(entries) {
+var lines = [];
+(entries || []).forEach(function (j) {
+var comp = bersih(j.perusahaan);
+if (!comp) return;
+var pos = bersih(j.posisi);
+var suf = pos? '（' + pos + '）': '';
+var mi = parseYM(j.mulai), si = parseYM(j.selesai);
+if (mi && si) { lines.push({ ym: mi, text: comp + '　入社' + suf}); lines.push({ ym: si, text: '同社　退社'});}
+else if (mi) { lines.push({ ym: mi, text: comp + '　入社' + suf}); lines.push({ ym: null, text: '現在に至る'});}
+else lines.push({ ym: null, text: comp + '　入社' + suf});
+});
+return lines;
+}
+/* Gabungan kronologis 学歴・職歴 (pola susun_riwayat renderer universal) */
+function riwayatGabung(p) {
+var blok = [];
+(p.pendidikan || []).forEach(function (e) {
+var ls = eduLines([e]);
+if (ls.length) blok.push({ key: ls[0].ym? ls[0].ym.y * 100 + (ls[0].ym.m || 0): 0, lines: ls});
+});
+(p.pekerjaan || []).forEach(function (j) {
+var ls = jobLines([j]);
+if (ls.length) blok.push({ key: ls[0].ym? ls[0].ym.y * 100 + (ls[0].ym.m || 0): 999999, lines: ls});
+});
+blok.sort(function (a, b) { return a.key - b.key;});
+var out = [];
+blok.forEach(function (b) { b.lines.forEach(function (l) { out.push(l);});});
+return out;
+}
+
+/* ---------------- kualifikasi (pola _teks_kualifikasi JPC) ------------ */
+var BIDANG_SSW_JP = [
+['kaigo', '介護'], ['perhotelan', '宿泊業'], ['akomodasi', '宿泊業'],
+['pertanian', '農業'], ['restoran', '外食業'], ['pelayanan makanan', '外食業'],
+['manufaktur makanan', '飲食料品製造業'], ['pengolahan makanan', '飲食料品製造業'],
+['building cleaning', 'ビルクリーニング'], ['perawatan mobil', '自動車整備業'],
+['konstruksi', '建設業'], ['perikanan', '漁業'], ['transportasi', '自動車運送業'],
+['peternakan', '畜産業']
+];
+function bidangSSWJP(bidang) {
+var b = String(bidang || '').toLowerCase();
+for (var i = 0; i < BIDANG_SSW_JP.length; i++) if (b.indexOf(BIDANG_SSW_JP[i][0]) >= 0) return BIDANG_SSW_JP[i][1];
+return bersih(bidang);
+}
+/* hasil: [{y, m, text}] urut kronologis; y/m boleh null bila tak diisi */
+function buildQuals(p, gaya) {
+var rows = [];
+function push(tahun, bulan, text) {
+if (!text) return;
+rows.push({ y: tahun? parseInt(tahun, 10): null, m: bulan? parseInt(bulan, 10): null, text: text});
+}
+var b = p.bahasa || {};
+if (b.jenis === 'JLPT' && b.level) push(b.tahun_lulus, b.bulan_lulus, 'JLPT　' + b.level + '　合格');
+else if (b.jenis === 'JFT-Basic') {
+var lv = b.level || 'A2';
+push(b.tahun_lulus, b.bulan_lulus, gaya === 'ipps'
+? 'JFT-Basic（国際交流基金日本語基礎テスト）' + lv + '　合格'
+: 'JFT-Basic　' + lv + '　合格');
+} else if (b.jenis === 'JPT' && b.skor) push(b.tahun_lulus, b.bulan_lulus, 'JPT　' + b.skor + '点　取得');
+var s = p.ssw || {};
+if (s.bidang) push(s.tahun_lulus, s.bulan_lulus, '特定技能評価試験（' + bidangSSWJP(s.bidang) + '）　合格');
+var sm = p.senmonkyuu || {};
+if (sm.ada) push(sm.tahun_lulus, sm.bulan_lulus, sm.bidang? '専門級試験（' + bersih(sm.bidang) + '）　合格': '専門級試験　合格');
+(p.sertifikat_lain || []).forEach(function (c) {
+if (bersih(c.nama)) push(c.tahun_lulus, c.bulan_lulus, bersih(c.nama));
+});
+rows.sort(function (a, c) { return ((a.y || 9999) * 100 + (a.m || 0)) - ((c.y || 9999) * 100 + (c.m || 0));});
+return rows;
+}
+function susunKibou(p) {
+var kibou = '国籍：インドネシア';
+if (p.cabang === 'indonesia') kibou += '／現在インドネシア在住（インドネシアから応募）';
+else {
+kibou += '／現在日本在住';
+if (bersih(p.status_izin_tinggal)) kibou += '／在留資格：' + bersih(p.status_izin_tinggal);
+if (bersih(p.izin_tinggal_berlaku_sampai)) {
+var t = String(p.izin_tinggal_berlaku_sampai).split('-');
+if (t.length === 3) kibou += '／在留期間：' + t[0] + '年' + (+t[1]) + '月' + (+t[2]) + '日まで';
+}
+}
+return kibou;
+}
+function susunMotivasi(p) {
+var parts = [];
+if (bersih(p.motivasi)) parts.push(bersih(p.motivasi));
+return parts.join('\n');
+}
+function alamatGenjo(p) {
+if (p.cabang === 'jepang' && p.alamat_jp && bersih(p.alamat_jp.alamat)) {
+var kp = bersih(p.alamat_jp.kode_pos);
+return (kp? '〒' + kp + '　': '') + bersih(p.alamat_jp.alamat);
+}
+return bersih(p.alamat);
+}
+
+/* ---------------- bedah XML xlsx ---------------- */
+function colIdx(col) {
+var n = 0;
+for (var i = 0; i < col.length; i++) n = n * 26 + (col.charCodeAt(i) - 64);
+return n;
+}
+function splitRef(ref) {
+var m = /^([A-Z]+)(\d+)$/.exec(ref);
+return { col: m[1], row: parseInt(m[2], 10)};
+}
+function cellRegex(ref) {
+return new RegExp('<c r="' + ref + '"(?=[\\s/>])[^>]*?(?:/>|>[\\s\\S]*?</c>)');
+}
+function styleOf(cellXml) {
+var m = /s="(\d+)"/.exec(cellXml || '');
+return m? ' s="' + m[1] + '"': '';
+}
+function makeCell(ref, value) {
+if (value === null || value === undefined || value === '') return '<c r="' + ref + '"/>';
+if (typeof value === 'number') return '<c r="' + ref + '"><v>' + value + '</v></c>';
+return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + escXml(value) + '</t></is></c>';
+}
+function setCellXml(xml, ref, value) {
+var re = cellRegex(ref);
+var found = re.exec(xml);
+if (found) {
+var st = styleOf(found[0]);
+var repl = makeCell(ref, value);
+if (st && typeof value!== 'number' && value!== '' && value!== null) repl = repl.replace('<c r="' + ref + '"', '<c r="' + ref + '"' + st);
+if (st && typeof value === 'number') repl = repl.replace('<c r="' + ref + '">', '<c r="' + ref + '"' + st + '>');
+return xml.replace(re, function () { return repl; });
+}
+/* sel belum ada: sisipkan ke baris yang benar, urut kolom */
+var sr = splitRef(ref);
+var rowRe = new RegExp('<row r="' + sr.row + '"(?=[\\s/>])[^>]*?(?:/>|>[\\s\\S]*?</row>)');
+var rowM = rowRe.exec(xml);
+var newCell = makeCell(ref, value);
+if (rowM) {
+var rowXml = rowM[0];
+if (/>$/.test(rowXml) && rowXml.endsWith('/>')) {
+rowXml = rowXml.slice(0, -2) + '>' + newCell + '</row>';
+} else {
+var cells = rowXml.match(/<c r="[A-Z]+\d+"(?=[\s/>])[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) || [];
+var inserted = false, out = rowXml;
+for (var i = 0; i < cells.length; i++) {
+var cref = /r="([A-Z]+)\d+"/.exec(cells[i])[1];
+if (colIdx(cref) > colIdx(sr.col)) {
+out = out.replace(cells[i], newCell + cells[i]);
+inserted = true; break;
+}
+}
+if (!inserted) out = rowXml.replace(/<\/row>$/, newCell + '</row>');
+rowXml = out;
+}
+return xml.replace(rowRe, function () { return rowXml; });
+}
+/* baris belum ada: buat baris baru di dalam sheetData, urut baris */
+var newRow = '<row r="' + sr.row + '">' + newCell + '</row>';
+var rows = xml.match(/<row r="\d+"(?=[\s/>])[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g) || [];
+for (var j = 0; j < rows.length; j++) {
+var rn = parseInt(/r="(\d+)"/.exec(rows[j])[1], 10);
+if (rn > sr.row) return xml.replace(rows[j], function () { return newRow + rows[j]; });
+}
+return xml.replace(/<\/sheetData>/, function () { return newRow + '</sheetData>'; });
+}
+function setCells(xml, map) {
+Object.keys(map).forEach(function (ref) { xml = setCellXml(xml, ref, map[ref]);});
+return xml;
+}
+async function sheetPath(zip, wantName) {
+var wbXml = await zip.file('xl/workbook.xml').async('string');
+var relsXml = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+var relMap = {};
+var rm, relRe = /<Relationship[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"/g;
+while ((rm = relRe.exec(relsXml))) relMap[rm[1]] = rm[2];
+var sheets = [], sm, sheetRe = /<sheet[^>]*name="([^"]+)"[^>]*r:id="([^"]+)"/g;
+while ((sm = sheetRe.exec(wbXml))) {
+var target = relMap[sm[2]] || '';
+if (target.charAt(0) === '/') target = target.slice(1);
+else if (target.indexOf('xl/')!== 0) target = 'xl/' + target.replace(/^\//, '');
+sheets.push({ name: sm[1], path: target});
+}
+for (var i = 0; i < sheets.length; i++) if (sheets[i].name === wantName) return sheets[i];
+return sheets[0];
+}
+async function fillTemplate(key, editsBySheet) {
+var JSZipCtor = (typeof JSZip!== 'undefined')? JSZip: global.JSZip;
+var zip = await JSZipCtor.loadAsync(b64ToBytes(global.CV_TEMPLATES[key]));
+var names = Object.keys(editsBySheet);
+for (var i = 0; i < names.length; i++) {
+var sh = await sheetPath(zip, names[i]);
+var xml = await zip.file(sh.path).async('string');
+xml = setCells(xml, editsBySheet[names[i]]);
+zip.file(sh.path, xml);
+}
+return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+/* ---------------- JPC ---------------- */
+var JPC_HIST = []; for (var gi = 0; gi < 16; gi++) JPC_HIST.push(38 + 3 * gi);
+var JPC_QUAL = [25, 28, 31, 34, 37, 40];
+async function renderJPC(p) {
+var now = new Date();
+var map = {};
+map['E3'] = '　' + now.getFullYear() + '年　' + (now.getMonth() + 1) + '月　' + now.getDate() + '日現在';
+if (bersih(p.katakana)) map['C6'] = bersih(p.katakana);
+map['C9'] = bersih(p.nama);
+var t = String(p.tanggal_lahir || '').split('-');
+if (t.length === 3) map['B14'] = t[0] + '年　' + (+t[1]) + '月　' + (+t[2]) + '日生（満　' + umurDari(p.tanggal_lahir, now) + '歳）';
+map['F15'] = genderJP(p.gender);
+var phone = bersih(p.telepon_jp) || cleanPhone(p.wa);
+if (phone) map['I16'] = phone;
+if (p.alamat_jp && bersih(p.alamat_jp.furigana)) map['C16'] = bersih(p.alamat_jp.furigana);
+map['C19'] = alamatGenjo(p);
+if (bersih(p.email)) map['H21'] = bersih(p.email);
+if (p.cabang === 'jepang' && bersih(p.alamat)) {
+map['C30'] = bersih(p.alamat);
+if (cleanPhone(p.wa)) map['I25'] = cleanPhone(p.wa);
+if (bersih(p.email)) map['H30'] = bersih(p.email);
+}
+JPC_HIST.forEach(function (g) { map['B' + g] = ''; map['C' + g] = ''; map['D' + g] = '';});
+var elines = eduLines(p.pendidikan), jlines = (p.pekerjaan && p.pekerjaan.length)? jobLines(p.pekerjaan): [{ ym: null, text: '職歴なし'}];
+var seq = elines.map(function (l) { return { ym: l.ym, text: l.text};});
+seq.push({ ym: null, text: '職歴'});
+jlines.forEach(function (l) { seq.push(l);});
+seq.slice(0, 16).forEach(function (l, i) {
+var g = JPC_HIST[i];
+if (l.ym) { map['B' + g] = l.ym.y; if (l.ym.m) map['C' + g] = l.ym.m;}
+map['D' + g] = l.text;
+});
+JPC_QUAL.forEach(function (g) { map['L' + g] = ''; map['M' + g] = ''; map['N' + g] = '';});
+buildQuals(p, 'jpc').slice(0, 6).forEach(function (q, i) {
+var g = JPC_QUAL[i];
+if (q.y) map['L' + g] = q.y;
+if (q.m) map['M' + g] = q.m;
+map['N' + g] = q.text;
+});
+var mot = susunMotivasi(p);
+if (mot) map['L47'] = mot;
+map['L71'] = susunKibou(p);
+var sheets = {}; sheets['履歴書'] = map;
+return fillTemplate('JPC', sheets);
+}
+
+/* ---------------- Jinzainesia ---------------- */
+async function renderJinzainesia(p) {
+var now = new Date();
+var map = {};
+map['B3'] = ((bersih(p.katakana) + '\n' + bersih(p.nama))).trim();
+map['G4'] = genderJP(p.gender);
+map['B4'] = (p.cabang === 'jepang' && p.alamat_jp && bersih(p.alamat_jp.alamat))? bersih(p.alamat_jp.alamat): bersih(p.alamat);
+var panggilan = bersih(p.katakana).split(/\s+/)[0] || '';
+if (panggilan) map['C6'] = panggilan;
+if (p.tanggal_lahir) {
+map['G6'] = umurDari(p.tanggal_lahir, now) + '歳';
+var t = String(p.tanggal_lahir).split('-');
+if (t.length === 3) map['C8'] = t[0] + '年 ' + (+t[1]) + '月 ' + (+t[2]) + '日';
+}
+map['G8'] = p.status_pernikahan === 'Menikah'? '有': (p.status_pernikahan? '無': '');
+if (bersih(p.tempat_lahir)) map['C10'] = bersih(p.tempat_lahir);
+if (bersih(p.agama)) map['G10'] = agamaJP(p.agama);
+var b = p.bahasa || {};
+map['C11'] = (b.jenis && b.jenis!== 'Tidak ada')? 'インドネシア語、日本語': 'インドネシア語';
+map['G11'] = 'インドネシア';
+for (var r = 15; r <= 17; r++) { map['A' + r] = ''; map['G' + r] = ''; map['I' + r] = '';}
+(p.pendidikan || []).slice(0, 3).forEach(function (e, i) {
+var r = 15 + i;
+map['A' + r] = bersih(e.sekolah);
+if (e.mulai) map['G' + r] = fmtYM(e.mulai);
+if (e.selesai) map['I' + r] = fmtYM(e.selesai);
+});
+var ln = (p.pekerjaan || []).filter(function (j) { return j.tempat === 'Jepang';});
+var idn = (p.pekerjaan || []).filter(function (j) { return j.tempat!== 'Jepang';});
+map['A20'] = ''; map['E20'] = ''; map['E21'] = ''; map['G20'] = ''; map['I20'] = '';
+if (ln.length) {
+map['A20'] = bersih(ln[0].perusahaan);
+map['E20'] = '国：日本';
+map['E21'] = '分野：' + bersih(ln[0].posisi);
+if (ln[0].mulai) map['G20'] = fmtYM(ln[0].mulai);
+if (ln[0].selesai) map['I20'] = fmtYM(ln[0].selesai);
+}
+map['A26'] = ''; map['E26'] = ''; map['E27'] = ''; map['G26'] = ''; map['I26'] = '';
+if (idn.length) {
+map['A26'] = bersih(idn[0].perusahaan);
+map['E26'] = '分野：';
+map['E27'] = '内容：' + bersih(idn[0].posisi);
+if (idn[0].mulai) map['G26'] = fmtYM(idn[0].mulai);
+if (idn[0].selesai) map['I26'] = fmtYM(idn[0].selesai);
+}
+['G16', 'I16', 'G17', 'I17', 'G22', 'I22', 'G28', 'I28', 'G30', 'I30', 'G34', 'G35'].forEach(function (c) { map[c] = '';});
+if (p.tinggi_cm) map['D37'] = bersih(p.tinggi_cm) + 'cm';
+map['I37'] = ''; /* ukuran sepatu tidak ditanya di form web */
+if (p.berat_kg) map['D38'] = bersih(p.berat_kg) + 'kg';
+map['I38'] = p.tangan_dominan === 'Kanan'? '右': (p.tangan_dominan === 'Kiri'? '左': '');
+if (bersih(p.golongan_darah)) map['D39'] = bersih(p.golongan_darah) + '型';
+map['I39'] = '無'; /* penyakit bawaan tidak ditanya; form web tanpa keluhan — admin wajib cek */
+var bhsText = '';
+if (b.jenis === 'JLPT' && b.level) bhsText = 'JLPT ' + b.level;
+else if (b.jenis === 'JFT-Basic') bhsText = 'JFT-Basic ' + (b.level || 'A2');
+else if (b.jenis === 'JPT' && b.skor) bhsText = 'JPT ' + b.skor + '点';
+if (bhsText) map['D41'] = bhsText;
+var s = p.ssw || {};
+if (s.bidang) map['I41'] = bidangSSWJP(s.bidang);
+var sm = p.senmonkyuu || {};
+map['D42'] = sm.ada? ('有（分野：' + bersih(sm.bidang || '専門級') + '）'): '無';
+var simLain = (p.sertifikat_lain || []).filter(function (c) { return /sim/i.test(c.nama || '');});
+map['I42'] = simLain.length? '有（' + bersih(simLain[0].nama) + '）': '';
+map['I46'] = p.merokok === 'Ya'? '有': (p.merokok === 'Tidak'? '無': '');
+var mot2 = susunMotivasi(p);
+if (mot2) map['A48'] = mot2;
+var sheets = {}; sheets['Sheet1'] = map;
+return fillTemplate('JINZAINESIA', sheets);
+}
+
+/* ---------------- IPPS ---------------- */
+async function renderIPPS(p) {
+var now = new Date();
+var map = {};
+map['E2'] = now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日現在';
+if (bersih(p.katakana)) map['B3'] = bersih(p.katakana);
+map['E3'] = genderJP(p.gender);
+map['B4'] = bersih(p.nama);
+var t = String(p.tanggal_lahir || '').split('-');
+if (t.length === 3) {
+var mm = ('0' + (+t[1])).slice(-2), dd = ('0' + (+t[2])).slice(-2);
+map['B6'] = t[0] + ' 年 ' + mm + ' 月 ' + dd + ' 日生　（満 ' + umurDari(p.tanggal_lahir, now) + ' 歳）';
+}
+if (p.alamat_jp && bersih(p.alamat_jp.furigana)) map['B7'] = bersih(p.alamat_jp.furigana);
+map['F7'] = '電話' + (bersih(p.telepon_jp) || cleanPhone(p.wa));
+if (p.cabang === 'jepang' && p.alamat_jp && bersih(p.alamat_jp.kode_pos)) {
+var kp = bersih(p.alamat_jp.kode_pos).replace(/[^0-9]/g, '');
+if (kp.length === 7) map['A8'] = ' 現住所（〒' + kp.slice(0, 3) + '－' + kp.slice(3) + '）';
+}
+map['A9'] = (p.cabang === 'jepang' && p.alamat_jp && bersih(p.alamat_jp.alamat))? bersih(p.alamat_jp.alamat): bersih(p.alamat);
+if (bersih(p.email)) map['F9'] = bersih(p.email);
+map['F11'] = '電話' + cleanPhone(p.wa);
+if (bersih(p.alamat)) map['A13'] = bersih(p.alamat);
+/* 職歴 baris 4..11 (I=tahun, J=bulan, K=teks) */
+var jl = (p.pekerjaan && p.pekerjaan.length)? jobLines(p.pekerjaan): [{ ym: null, text: '職歴なし'}];
+jl.slice(0, 8).forEach(function (l, i) {
+var r = 4 + i;
+if (l.ym) { map['I' + r] = String(l.ym.y); if (l.ym.m) map['J' + r] = String(l.ym.m);}
+map['K' + r] = l.text;
+});
+/* 免許・資格 baris 14..19 (baris 12–13 = header tergabung) */
+buildQuals(p, 'ipps').slice(0, 6).forEach(function (q, i) {
+var r = 14 + i;
+if (q.y) map['I' + r] = String(q.y);
+if (q.m) map['J' + r] = String(q.m);
+map['K' + r] = q.text;
+});
+/* 学歴 baris 16..19 (A=tahun, B=bulan, C=teks) */
+eduLines(p.pendidikan).slice(0, 4).forEach(function (l, i) {
+var r = 16 + i;
+if (l.ym) { map['A' + r] = String(l.ym.y); if (l.ym.m) map['B' + r] = String(l.ym.m);}
+map['C' + r] = l.text;
+});
+var mot = susunMotivasi(p);
+if (mot) map['I21'] = mot;
+if (p.anak_jumlah!== '' && p.anak_jumlah!== null && p.anak_jumlah!== undefined) map['L23'] = String(p.anak_jumlah) + ' 人';
+map['L25'] = p.status_pernikahan === 'Menikah'? '有': '無';
+map['M25'] = (p.status_pernikahan === 'Menikah' && parseInt(p.anak_jumlah || '0', 10) > 0)? '有': '無';
+map['L27'] = 'インドネシア';
+if (p.cabang === 'jepang' && bersih(p.izin_tinggal_berlaku_sampai)) {
+var t2 = String(p.izin_tinggal_berlaku_sampai).split('-');
+if (t2.length === 3) map['M27'] = t2[0] + '年' + (+t2[1]) + '月' + (+t2[2]) + '日';
+}
+var sheets = {}; sheets['履歴書'] = map;
+/* Tab Q&A — jawaban ditambahkan sesudah label pertanyaan */
+var qa = {};
+var b = p.bahasa || {}, s2 = p.ssw || {}, pk = p.pekerjaan_kini || {};
+if (s2.bidang) qa['A2'] = '1，業種（分野）：' + bersih(s2.bidang);
+if (bersih(pk.jenis)) qa['A3'] = '2，職種（作業）：' + bersih(pk.jenis);
+var skor = '';
+if (b.jenis === 'JLPT' && b.level) skor = 'JLPT ' + b.level;
+else if (b.jenis === 'JFT-Basic') skor = 'JFT-Basic ' + (b.level || 'A2') + (b.skor? '（' + bersih(b.skor) + '点）': '');
+else if (b.jenis === 'JPT' && b.skor) skor = 'JPT ' + b.skor + '点';
+if (skor) qa['A4'] = '3，JLPT or JFT 点数:' + skor;
+if (b.level) qa['A5'] = '4，日本語会話能力：　N5、　N4、　N3、　N2、　N1 → ' + (b.jenis === 'JFT-Basic'? 'N4相当（JFT-Basic ' + (b.level || 'A2') + '）': b.level);
+if (bersih(p.total_tg1)) qa['A6'] = '5，特定技能1号残年数：' + sisaTG1(p.total_tg1);
+if (bersih(pk.tanggal_mulai)) qa['A7'] = '6，転職希望日：　即時、　三ヶ月以内、　半年以内 → ' + kigouMulai(pk.tanggal_mulai);
+if (Object.keys(qa).length) sheets['以下の問題を回答してください。'] = qa;
+return fillTemplate('IPPS', sheets);
+}
+function sisaTG1(total) {
+var m = String(total).match(/(\d+)\s*(?:年|tahun)(?:\s*(\d+)\s*(?:ヶ月|bulan))?/);
+if (!m) return '（総TG1期間）' + bersih(total);
+var used = parseInt(m[1], 10) * 12 + (m[2]? parseInt(m[2], 10): 0);
+var sisa = 60 - used;
+if (sisa <= 0) return '0年（上限到達）';
+return '約' + Math.floor(sisa / 12) + '年' + (sisa % 12? (sisa % 12) + 'ヶ月': '');
+}
+function kigouMulai(tgl) {
+var d = new Date(tgl), now = new Date();
+var bln = (d.getFullYear() - now.getFullYear()) * 12 + (d.getMonth() - now.getMonth());
+if (bln <= 0) return '即時';
+if (bln <= 3) return '三ヶ月以内';
+return '半年以内';
+}
+
+/* ---------------- MHLW (templat resmi A4) ---------------- */
+var MHLW_HIST_KIRI = [26, 28, 30, 32, 34, 35, 37, 39, 40, 42, 44, 46, 47, 48, 49];
+var MHLW_HIST_KANAN = [4, 6, 8, 10, 12, 14];
+var MHLW_QUAL = [18, 21, 22, 25, 27, 29];
+async function renderMHLW(p) {
+var now = new Date();
+var map = {};
+map['E3'] = now.getFullYear() + '年 ' + (now.getMonth() + 1) + '月 ' + now.getDate() + '日現在';
+if (bersih(p.katakana)) map['C5'] = bersih(p.katakana);
+map['B7'] = bersih(p.nama);
+var t = String(p.tanggal_lahir || '').split('-');
+if (t.length === 3) map['B10'] = t[0] + '年　' + (+t[1]) + '月　' + (+t[2]) + '日生　（満' + umurDari(p.tanggal_lahir, now) + '歳）';
+map['I10'] = genderJP(p.gender);
+if (p.alamat_jp && bersih(p.alamat_jp.furigana)) map['C12'] = bersih(p.alamat_jp.furigana);
+map['C13'] = alamatGenjo(p);
+var phone = bersih(p.telepon_jp) || cleanPhone(p.wa);
+map['J13'] = phone + (bersih(p.email)? '\n' + bersih(p.email): '');
+if (p.cabang === 'jepang' && bersih(p.alamat)) {
+map['B20'] = bersih(p.alamat);
+map['J19'] = cleanPhone(p.wa);
+}
+var lines = riwayatGabung(p);
+if (!(p.pekerjaan && p.pekerjaan.length)) lines.push({ ym: null, text: '職歴なし'});
+lines.push({ ym: null, text: '以上', kanan: true});
+var slots = MHLW_HIST_KIRI.map(function (r) { return { c: 'B', r: r};})
+.concat(MHLW_HIST_KANAN.map(function (r) { return { c: 'M', r: r};}));
+lines.slice(0, slots.length).forEach(function (l, i) {
+var s = slots[i];
+var ycol = s.c, mcol = s.c === 'B'? 'C': 'N', tcol = s.c === 'B'? 'D': 'O';
+if (l.ym) { map[ycol + s.r] = l.ym.y; if (l.ym.m) map[mcol + s.r] = l.ym.m;}
+map[tcol + s.r] = l.text;
+});
+buildQuals(p, 'jpc').slice(0, 6).forEach(function (q, i) {
+var r = MHLW_QUAL[i];
+if (q.y) map['M' + r] = q.y;
+if (q.m) map['N' + r] = q.m;
+map['O' + r] = q.text;
+});
+var mot = susunMotivasi(p);
+if (mot) map['M33'] = mot;
+map['M46'] = susunKibou(p);
+var sheets = {}; sheets['履歴書様式例（厚労省作成）'] = map;
+return fillTemplate('MHLW', sheets);
+}
+
+/* ---------------- Paket Isian Tokuty (teks 9 langkah) ---------------- */
+function paketTokuty(p, receipt) {
+function v(x) { return bersih(x) || '—';}
+var L = [];
+L.push('PAKET ISIAN FORM TOKUTY — ' + v(p.nama));
+L.push('Nomor tanda terima web MTGI: ' + (receipt || '—'));
+L.push('');
+L.push('LANGKAH 1 — Jenis pendaftaran: ' + (p.cabang === 'jepang'? 'Di Jepang （国内）': 'Di luar Jepang （国外）'));
+L.push('');
+L.push('LANGKAH 2 — Data diri');
+L.push('Nama lengkap: ' + v(p.nama));
+L.push('Katakana: ' + v(p.katakana));
+L.push('Jenis kelamin: ' + v(p.gender));
+L.push('Tanggal lahir: ' + v(p.tanggal_lahir));
+L.push('Kewarganegaraan: ' + v(p.kewarganegaraan || 'Indonesia'));
+L.push('Tempat lahir: ' + v(p.tempat_lahir));
+L.push('Alamat Indonesia: ' + v(p.alamat));
+L.push('Alamat Jepang: ' + v(p.alamat_jp && p.alamat_jp.alamat));
+L.push('Kode pos Jepang: ' + v(p.alamat_jp && p.alamat_jp.kode_pos));
+L.push('Email: ' + v(p.email));
+L.push('Telepon Jepang: ' + v(p.telepon_jp));
+L.push('WhatsApp: ' + v(p.wa));
+L.push('');
+L.push('LANGKAH 3 — Keluarga & data pribadi');
+L.push('Status pernikahan: ' + v(p.status_pernikahan));
+L.push('Jumlah anak: ' + v(p.anak_jumlah) + ' — posisi: ' + v(p.anak_posisi));
+L.push('Teman/kerabat di Jepang: ' + v(p.kerabat_jp_jumlah) + ' orang');
+L.push('Tinggi: ' + v(p.tinggi_cm) + ' cm — Berat: ' + v(p.berat_kg) + ' kg');
+L.push('Penglihatan kanan: ' + v(p.penglihatan_kanan) + ' — kiri: ' + v(p.penglihatan_kiri));
+L.push('Golongan darah: ' + v(p.golongan_darah));
+L.push('Agama: ' + v(p.agama));
+L.push('Tangan dominan: ' + v(p.tangan_dominan));
+L.push('Merokok: ' + v(p.merokok));
+L.push('Tato: ' + v(p.tato));
+L.push('');
+L.push('LANGKAH 4 — Visa & kemampuan');
+L.push('Status visa saat ini: ' + v(p.status_izin_tinggal));
+L.push('Akhir masa zairyu: ' + v(p.izin_tinggal_berlaku_sampai));
+L.push('Riwayat magang (TITP): ' + v(p.riwayat_magang));
+L.push('Total lama tinggal di Jepang: ' + v(p.total_tinggal_jp));
+L.push('Total masa TG1: ' + v(p.total_tg1));
+var b = p.bahasa || {};
+L.push('Bahasa Jepang: ' + v(b.jenis) + ' ' + v(b.level) + (b.skor? ' (skor ' + b.skor + ')': ''));
+L.push('Bahasa lain: ' + v(p.bahasa_lain));
+L.push('SSW: ' + v(p.ssw && p.ssw.bidang));
+L.push('Senmonkyuu: ' + ((p.senmonkyuu && p.senmonkyuu.ada)? v(p.senmonkyuu.bidang): 'Tidak punya'));
+L.push('Sertifikat lain: ' + ((p.sertifikat_lain || []).map(function (c) { return c.nama;}).filter(Boolean).join(', ') || '—'));
+L.push('');
+L.push('LANGKAH 5 — Riwayat sekolah (maks 2 di form)');
+(p.pendidikan || []).slice(-2).forEach(function (e, i) {
+L.push((i + 1) + '. ' + v(e.sekolah) + ' — ' + v(e.mulai) + ' s.d. ' + v(e.selesai));
+});
+L.push('');
+L.push('LANGKAH 6 — Riwayat kerja');
+(p.pekerjaan || []).forEach(function (j, i) {
+L.push((i + 1) + '. ' + v(j.perusahaan) + ' — ' + v(j.mulai) + ' s.d. ' + (bersih(j.selesai) || 'sekarang') + ' — ' + v(j.posisi) + ' (' + v(j.tempat) + ')');
+});
+L.push('');
+L.push('LANGKAH 7 — Kondisi kerja sekarang');
+var pk = p.pekerjaan_kini || {};
+L.push('Pekerjaan kini: ' + v(pk.jenis) + (pk.perusahaan? ' di ' + pk.perusahaan: ''));
+L.push('Gaji kotor: ' + v(pk.gaji_kotor) + ' — gaji bersih: ' + v(pk.gaji_bersih) + ' — bonus: ' + v(pk.bonus));
+L.push('Status resign: ' + (pk.sudah_resign? 'Sudah resign': 'Belum') + ' — tanggal resign: ' + v(pk.tanggal_resign));
+L.push('Bisa mulai kerja: ' + v(pk.tanggal_mulai));
+L.push('');
+L.push('LANGKAH 8 — Unggah dokumen (dari arsip MTGI / kandidat)');
+var dk = p.dokumen || {};
+['pas_foto', 'zairyu_depan', 'zairyu_belakang', 'paspor', 'sertifikat_bahasa', 'sertifikat_ssw'].forEach(function (k) {
+L.push(k + ': ' + (dk[k]? 'terunggah di web MTGI (' + dk[k] + ')': 'tidak ada'));
+});
+L.push('');
+L.push('LANGKAH 9 — Periksa pratinjau, centang pernyataan, kirim.');
+return L.join('\n');
+}
+
+global.CVRender = {
+renderJPC: renderJPC,
+renderJinzainesia: renderJinzainesia,
+renderIPPS: renderIPPS,
+renderMHLW: renderMHLW,
+paketTokuty: paketTokuty,
+_internals: { eduLines: eduLines, jobLines: jobLines, buildQuals: buildQuals, setCells: setCells}
+};
+if (typeof module!== 'undefined' && module.exports) module.exports = global.CVRender;
+})(typeof window!== 'undefined'? window: globalThis);

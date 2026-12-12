@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin CV Generator — MTGI</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root{ --navy:#1d3470; --navy2:#0a1633; --gold:#c9a227; --cream:#f4f1e6; --ink:#1c2333; --mut:#5b6478; --line:#d8dce8; --err:#b3261e; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--cream); }
+  header{ background:linear-gradient(135deg,var(--navy2),var(--navy)); color:#fff; padding:18px 16px; }
+  header h1{ margin:0; font-size:20px; }
+  header p{ margin:4px 0 0; font-size:13px; color:#cfd8ef; }
+  main{ max-width:860px; margin:0 auto; padding:18px 14px 40px; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  input[type=password],input[type=text]{ width:100%; padding:11px 12px; font-size:16px; border:1.5px solid var(--line); border-radius:10px; }
+  .btn{ border:none; cursor:pointer; border-radius:10px; padding:10px 16px; font-size:14.5px; font-weight:700; background:var(--navy); color:#fff; }
+  .btn-gold{ background:var(--gold); color:#231a00; }
+  .btn-ghost{ background:#eef0f6; color:var(--navy2); }
+  .btn-danger{ background:#fdecea; color:var(--err); }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th,td{ text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ color:var(--mut); font-size:12.5px; text-transform:uppercase; letter-spacing:.05em; }
+  .mut{ color:var(--mut); font-size:13px; }
+  .err{ color:var(--err); font-size:14px; }
+  pre{ white-space:pre-wrap; word-break:break-word; background:#0d1526; color:#dbe6ff; border-radius:12px; padding:14px; font-size:13px; line-height:1.6; max-height:480px; overflow:auto; }
+  .rowbtns{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .kv{ font-size:14px; line-height:1.7; }
+  .kv b{ color:var(--navy2); }
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin — CV Generator MTGI</h1>
+  <p>Daftar pengiriman Formulir CV, detail data, dan render CV format mitra (IPPS · JPC · Jinzainesia · MHLW) + Paket Isian Tokuty.</p>
+</header>
+<main>
+  <div class="card" id="login-card">
+    <h2 style="margin-top:0;">Kode Akses Admin</h2>
+    <p class="mut">Masukkan kode akses admin CV Generator. Kode tidak disimpan di halaman ini; yang dikirim ke server hanya hasil hash SHA-256-nya.</p>
+    <input type="password" id="kode" placeholder="Kode akses" autocomplete="off">
+    <div style="margin-top:12px;"><button class="btn" id="btn-masuk">Masuk</button></div>
+    <p class="err" id="login-err"></p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h2 style="margin:0;">Pengiriman Terbaru</h2>
+        <div>
+          <button class="btn btn-ghost" id="btn-muat">↻ Muat Ulang</button>
+          <button class="btn btn-ghost" id="btn-keluar">Keluar</button>
+        </div>
+      </div>
+      <p class="err" id="list-err"></p>
+      <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Waktu (JST)</th><th>Nomor Terima</th><th>Nama</th><th>Cabang</th><th>WA</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="card" id="detail-card" hidden>
+      <h2 style="margin-top:0;" id="detail-judul">Detail</h2>
+      <div class="kv" id="detail-kv"></div>
+      <h3>Render CV Format Mitra (XLSX)</h3>
+      <div class="rowbtns">
+        <button class="btn btn-gold" data-render="IPPS">⬇ IPPS</button>
+        <button class="btn btn-gold" data-render="JPC">⬇ JPC</button>
+        <button class="btn btn-gold" data-render="Jinzainesia">⬇ Jinzainesia</button>
+        <button class="btn btn-gold" data-render="MHLW">⬇ MHLW</button>
+      </div>
+      <p class="mut" id="render-status"></p>
+      <h3>Paket Isian Tokuty (teks siap salin ke form web Tokuty)</h3>
+      <div class="rowbtns">
+        <button class="btn" id="btn-tokuty">Tampilkan Paket Isian</button>
+        <button class="btn btn-ghost" id="btn-salin">Salin Teks</button>
+      </div>
+      <pre id="tokuty-teks" hidden></pre>
+      <h3>Dokumen Terunggah</h3>
+      <div class="kv" id="detail-dokumen"></div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-danger" id="btn-hapus">Hapus Submission Ini</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="templates.js"></script>
+<script src="render.js"></script>
+<script>
+var SUPABASE_CFG = { url: 'https://wqasnzrshrxgrfeaxtom.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndxYXNuenJzaHJ4Z3JmZWF4dG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NDQyMDYsImV4cCI6MjExMDMyMDIwNn0.bwxB0EosuETkOncXV26Lh4JpeN_frUPtJBmnURqSdq4' };
+var $ = function (id) { return document.getElementById(id); };
+var adminHash = sessionStorage.getItem('cv_admin_hash') || '';
+var current = null;
+
+function sha256hex(teks) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(teks)).then(function (buf) {
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  });
+}
+function headers() {
+  return { 'apikey': SUPABASE_CFG.anonKey, 'Authorization': 'Bearer ' + SUPABASE_CFG.anonKey, 'x-admin-code': adminHash, 'Content-Type': 'application/json' };
+}
+function esc(s) { return String(s == null ? '' : s).replace(/</g, '&lt;'); }
+
+function muatDaftar() {
+  $('list-err').textContent = '';
+  fetch(SUPABASE_CFG.url + '/rest/v1/cv_submissions?select=id,receipt_no,nama,wa,email,cabang,created_at&order=created_at.desc&limit=100', { headers: headers() })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (rows) {
+      $('tbody').innerHTML = rows.map(function (r) {
+        var t = new Date(r.created_at);
+        var jst = t.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour12: false });
+        return '<tr><td>' + esc(jst) + '</td><td>' + esc(r.receipt_no) + '</td><td><b>' + esc(r.nama) + '</b></td><td>' + (r.cabang === 'jepang' ? 'Di Jepang' : 'Di Indonesia') + '</td><td>' + esc(r.wa || '') + '</td>'
+          + '<td><button class="btn btn-ghost" data-lihat="' + r.id + '">Lihat</button></td></tr>';
+      }).join('') || '<tr><td colspan="6" class="mut">Belum ada pengiriman.</td></tr>';
+      document.querySelectorAll('[data-lihat]').forEach(function (b) {
+        b.addEventListener('click', function () { lihatDetail(b.getAttribute('data-lihat')); });
+      });
+    })
+    .catch(function (e) { $('list-err').textContent = 'Gagal memuat daftar: ' + e.message + ' (kode akses mungkin salah, atau tabel belum dibuat).'; });
+}
+function lihatDetail(id) {
+  fetch(SUPABASE_CFG.url + '/rest/v1/cv_submissions?select=*&id=eq.' + id, { headers: headers() })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (rows) {
+      if (!rows.length) return;
+      current = rows[0];
+      var p = current.payload || {};
+      $('detail-card').hidden = false;
+      $('detail-judul').textContent = 'Detail — ' + (p.nama || current.nama) + ' (' + current.receipt_no + ')';
+      function baris(k, v) { return v ? '<div><b>' + k + ':</b> ' + esc(v) + '</div>' : ''; }
+      $('detail-kv').innerHTML =
+        baris('Cabang', current.cabang === 'jepang' ? 'Di Jepang' : 'Di Indonesia') +
+        baris('Katakana', p.katakana) + baris('Tanggal lahir', p.tanggal_lahir) +
+        baris('E-mail', p.email) + baris('WhatsApp', p.wa) + baris('Telepon Jepang', p.telepon_jp) +
+        baris('Alamat JP', p.alamat_jp && p.alamat_jp.alamat) +
+        baris('Bahasa', ((p.bahasa || {}).jenis || '') + ' ' + ((p.bahasa || {}).level || '')) +
+        baris('SSW', (p.ssw || {}).bidang) +
+        baris('Sekolah', (p.pendidikan || []).length + ' entri') +
+        baris('Pekerjaan', (p.pekerjaan || []).length + ' entri');
+      var dok = p.dokumen || {};
+      $('detail-dokumen').innerHTML = Object.keys(dok).map(function (k) {
+        return '<div><b>' + esc(k) + ':</b> ' + (dok[k] ? esc(dok[k]) : '<span class="mut">tidak ada</span>') + '</div>';
+      }).join('') || '<span class="mut">Tidak ada dokumen.</span>';
+      $('tokuty-teks').hidden = true;
+      $('render-status').textContent = '';
+      $('detail-card').scrollIntoView({ behavior: 'smooth' });
+    })
+    .catch(function (e) { alert('Gagal memuat detail: ' + e.message); });
+}
+document.querySelectorAll('[data-render]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    if (!current) return;
+    var fmt = b.getAttribute('data-render');
+    $('render-status').textContent = 'Menyiapkan ' + fmt + '…';
+    var fn = { 'IPPS': CVRender.renderIPPS, 'JPC': CVRender.renderJPC, 'Jinzainesia': CVRender.renderJinzainesia, 'MHLW': CVRender.renderMHLW }[fmt];
+    fn(current.payload).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (current.payload.nama || 'CV').replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '_') + '_履歴書（' + fmt + '用）.xlsx';
+      document.body.appendChild(a); a.click(); a.remove();
+      $('render-status').textContent = 'Berkas ' + fmt + ' terunduh.';
+    }).catch(function (e) { $('render-status').textContent = 'Render ' + fmt + ' gagal: ' + e.message; });
+  });
+});
+$('btn-tokuty').addEventListener('click', function () {
+  if (!current) return;
+  var el = $('tokuty-teks');
+  el.textContent = CVRender.paketTokuty(current.payload, current.receipt_no);
+  el.hidden = false;
+});
+$('btn-salin').addEventListener('click', function () {
+  var el = $('tokuty-teks');
+  if (el.hidden) $('btn-tokuty').click();
+  navigator.clipboard.writeText(el.textContent).then(function () { alert('Paket isian tersalin.'); });
+});
+$('btn-hapus').addEventListener('click', function () {
+  if (!current) return;
+  if (!confirm('Hapus submission ' + current.receipt_no + ' (' + current.nama + ')? Tindakan ini tidak bisa dibatalkan.')) return;
+  fetch(SUPABASE_CFG.url + '/rest/v1/cv_submissions?id=eq.' + current.id, { method: 'DELETE', headers: headers() })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      current = null; $('detail-card').hidden = true; muatDaftar();
+    })
+    .catch(function (e) { alert('Hapus gagal: ' + e.message); });
+});
+$('btn-muat').addEventListener('click', muatDaftar);
+$('btn-keluar').addEventListener('click', function () {
+  sessionStorage.removeItem('cv_admin_hash'); adminHash = '';
+  $('app').hidden = true; $('login-card').hidden = false;
+});
+$('btn-masuk').addEventListener('click', function () {
+  var kode = $('kode').value.trim();
+  if (!kode) { $('login-err').textContent = 'Isi kode akses dulu.'; return; }
+  sha256hex(kode).then(function (h) {
+    adminHash = h;
+    sessionStorage.setItem('cv_admin_hash', h);
+    $('login-card').hidden = true; $('app').hidden = false;
+    muatDaftar();
+  });
+});
+if (adminHash) { $('login-card').hidden = true; $('app').hidden = false; muatDaftar(); }
+</script>
+</body>
+</html>
