@@ -50,6 +50,9 @@
   .btn-small{ padding:9px 14px; font-size:14px; }
   .nav{ display:flex; justify-content:space-between; gap:10px; margin-top:20px; }
   .err{ display:none; background:#fdecea; color:var(--err); border:1px solid #f3c1bd; border-radius:10px; padding:10px 12px; font-size:14px; margin-top:14px; }
+  section.card .err{ margin:0 0 14px; font-weight:600; }
+  .fld-err{ border-color:var(--err) !important; box-shadow:0 0 0 3px rgba(179,38,30,.20) !important; }
+  label.fld-err{ border-color:var(--err) !important; }
   .okbox{ text-align:center; padding:26px 10px; }
   .okbox .no{ font-size:22px; font-weight:800; color:var(--navy); background:#eef2fb; border:1.5px dashed var(--navy); border-radius:12px; padding:14px; margin:14px 0; word-break:break-all; }
   .note{ font-size:12.5px; color:var(--mut); margin-top:10px; }
@@ -116,8 +119,8 @@
       <label>Alamat Anda di Jepang <span class="bdg" data-wj="W" data-wi="-"></span><span class="hint">Persis seperti di kartu zairyu (residence card).</span></label>
       <textarea id="f-alamat_jp-alamat" placeholder="Contoh: 東京都千代田区千代田1-1"></textarea>
       <div class="row2">
-        <div><label>Kode pos Jepang <span class="bdg" data-wj="W" data-wi="-"></span></label>
-          <input id="f-alamat_jp-kode_pos" inputmode="numeric" placeholder="100-0001"></div>
+        <div><label>Kode pos Jepang <span class="bdg" data-wj="W" data-wi="-"></span><span class="hint">Contoh: 100-0001</span></label>
+          <input id="f-alamat_jp-kode_pos" inputmode="numeric" placeholder="—"></div>
         <div><label>Furigana alamat (bila tahu) <span class="bdg b-o">Opsional</span></label>
           <input id="f-alamat_jp-furigana" placeholder="とうきょうとちよだくちよだ…"></div>
       </div>
@@ -135,16 +138,16 @@
     <div class="row2">
       <div><label>Status pernikahan <span class="bdg b-w">Wajib</span></label>
         <select id="f-status_pernikahan"><option value="">— Pilih —</option><option>Belum menikah</option><option>Menikah</option><option>Cerai</option></select></div>
-      <div><label>Jumlah anak <span class="bdg b-w">Wajib</span></label>
-        <input id="f-anak_jumlah" type="number" min="0" max="20" placeholder="0"></div>
+      <div><label>Jumlah anak <span class="bdg b-w">Wajib</span><span class="hint">Isi 0 bila belum punya anak.</span></label>
+        <input id="f-anak_jumlah" type="number" min="0" max="20" placeholder="—"></div>
     </div>
     <label>Anak tinggal di mana? <span class="bdg b-w">Wajib</span><span class="hint">Contoh: semua di Indonesia / 1 anak ikut di Jepang. Isi "—" bila belum punya anak.</span></label>
     <input id="f-anak_posisi" placeholder="Semua di Indonesia">
-    <label>Berapa teman / kerabat Anda yang tinggal di Jepang? <span class="bdg b-w">Wajib</span></label>
-    <input id="f-kerabat_jp_jumlah" type="number" min="0" max="99" placeholder="0">
+    <label>Berapa teman / kerabat Anda yang tinggal di Jepang? <span class="bdg b-w">Wajib</span><span class="hint">Isi 0 bila tidak ada.</span></label>
+    <input id="f-kerabat_jp_jumlah" type="number" min="0" max="99" placeholder="—">
     <div class="row3">
-      <div><label>Tinggi (cm) <span class="bdg b-w">Wajib</span></label><input id="f-tinggi_cm" type="number" min="100" max="230" placeholder="170"></div>
-      <div><label>Berat (kg) <span class="bdg b-w">Wajib</span></label><input id="f-berat_kg" type="number" min="30" max="200" placeholder="65"></div>
+      <div><label>Tinggi (cm) <span class="bdg b-w">Wajib</span><span class="hint">Contoh: 170</span></label><input id="f-tinggi_cm" type="number" min="100" max="230" placeholder="—"></div>
+      <div><label>Berat (kg) <span class="bdg b-w">Wajib</span><span class="hint">Contoh: 65</span></label><input id="f-berat_kg" type="number" min="30" max="200" placeholder="—"></div>
       <div><label>Golongan darah <span class="bdg b-o">Opsional</span></label>
         <select id="f-golongan_darah"><option value="">—</option><option>A</option><option>B</option><option>AB</option><option>O</option><option>Tidak tahu</option></select></div>
     </div>
@@ -191,8 +194,8 @@
       <div><input id="f-bahasa-skor" placeholder="Skor (bila ada)"></div>
     </div>
     <div class="row2">
-      <div><label>Tahun lulus bahasa <span class="bdg b-o">Opsional</span></label><input id="f-bahasa-tahun" type="number" min="1990" max="2100" placeholder="2024"></div>
-      <div><label>Bulan lulus <span class="bdg b-o">Opsional</span></label><input id="f-bahasa-bulan" type="number" min="1" max="12" placeholder="6"></div>
+      <div><label>Tahun lulus bahasa <span class="bdg b-o">Opsional</span><span class="hint">Contoh: 2024</span></label><input id="f-bahasa-tahun" type="number" min="1990" max="2100" placeholder="—"></div>
+      <div><label>Bulan lulus <span class="bdg b-o">Opsional</span><span class="hint">Contoh: 6</span></label><input id="f-bahasa-bulan" type="number" min="1" max="12" placeholder="—"></div>
     </div>
     <label>Bahasa lain yang dikuasai <span class="bdg b-o">Opsional</span></label>
     <input id="f-bahasa_lain" placeholder="Contoh: Inggris">
@@ -320,8 +323,10 @@
 
   <div class="nav" id="wizard-nav">
     <button type="button" class="btn btn-ghost" id="btn-back">← Kembali</button>
+    <button type="button" class="btn btn-ghost" id="btn-ulang" title="Hapus draf & semua isian, mulai dari awal">↺ Mulai ulang</button>
     <button type="button" class="btn btn-main" id="btn-next">Lanjut →</button>
   </div>
+  <p class="note" style="text-align:center;">Isian Anda tersimpan otomatis sebagai draf di perangkat ini — bila halaman tertutup atau termuat ulang, isian tidak hilang. Draf terhapus otomatis sesudah formulir terkirim, atau kapan pun lewat tombol "Mulai ulang".</p>
 </main>
 <footer>Mandiri Tokutei Ginou — Lembaga Persiapan Bahasa &amp; Kerja Jalur Mandiri · 100% Online</footer>
 
@@ -340,6 +345,7 @@ function renderStepbar() {
   }).join('');
 }
 function showStep(n) {
+  bersihError();
   step = n;
   document.querySelectorAll('section.card[data-step]').forEach(function (s) {
     s.classList.toggle('on', +s.getAttribute('data-step') === n);
@@ -440,23 +446,46 @@ $('f-bahasa-jenis').addEventListener('change', function () {
 });
 
 /* baris dinamis */
+/* Bulan+tahun dipilih terpisah (dropdown bulan + isian tahun): input type="month"
+   tidak didukung Safari/iOS sehingga tidak bisa diisi di banyak HP. Nilai gabungan
+   "YYYY-MM" disimpan di input tersembunyi berkelas dasar (p-mulai, k-mulai, dst). */
+var BULAN_OPTS = '<option value="">— Bulan —</option>' + ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'].map(function (n, i) { return '<option value="' + String(i + 1).padStart(2, '0') + '">' + n + '</option>'; }).join('');
+function ymHTML(base, label) {
+  return '<label>' + label + '</label><div class="row2"><div><select class="' + base + '-b">' + BULAN_OPTS + '</select></div>'
+    + '<div><input class="' + base + '-t" type="number" min="1950" max="2100" placeholder="Tahun"></div></div>'
+    + '<input type="hidden" class="' + base + '">';
+}
+function gabungYM(row, base) {
+  if (!row) return;
+  var b = row.querySelector('.' + base + '-b'), t = row.querySelector('.' + base + '-t'), h = row.querySelector('input.' + base);
+  if (!b || !t || !h) return;
+  var tv = t.value.trim();
+  h.value = tv ? (b.value ? tv + '-' + b.value : tv) : '';
+}
+function ymEvent(e) {
+  var el = e.target;
+  if (!el || !el.classList || !el.closest) return;
+  ['p-mulai', 'p-selesai', 'k-mulai', 'k-selesai'].forEach(function (base) {
+    if (el.classList.contains(base + '-b') || el.classList.contains(base + '-t')) gabungYM(el.closest('.dyn'), base);
+  });
+}
+document.addEventListener('change', ymEvent);
+document.addEventListener('input', ymEvent);
 function dynRow(kind, idx) {
   var d = document.createElement('div'); d.className = 'dyn'; d.dataset.kind = kind;
   if (kind === 'pendidikan') {
     d.innerHTML = '<h3>Sekolah</h3><label>Nama sekolah</label><input class="p-sekolah" placeholder="Contoh: SMK Negeri 1 Jakarta">'
       + '<label>Jurusan / bidang studi</label><input class="p-jurusan" placeholder="Contoh: Teknik Informatika / Sastra Jepang">'
-      + '<div class="row2"><div><label>Mulai (tahun-bulan)</label><input class="p-mulai" type="month"></div>'
-      + '<div><label>Selesai (tahun-bulan)</label><input class="p-selesai" type="month"></div></div>';
+      + ymHTML('p-mulai', 'Mulai sekolah') + ymHTML('p-selesai', 'Selesai sekolah');
   } else if (kind === 'pekerjaan') {
     d.innerHTML = '<h3>Pekerjaan</h3><label>Nama perusahaan</label><input class="k-perusahaan" placeholder="Contoh: PT Sumber Makmur">'
       + '<label>Posisi / jenis pekerjaan</label><input class="k-posisi" placeholder="Contoh: Operator produksi">'
-      + '<div class="row3"><div><label>Mulai</label><input class="k-mulai" type="month"></div>'
-      + '<div><label>Selesai (kosongkan bila masih bekerja)</label><input class="k-selesai" type="month"></div>'
-      + '<div><label>Negara tempat kerja</label><select class="k-tempat"><option>Indonesia</option><option>Jepang</option><option>Lainnya</option></select></div></div>';
+      + ymHTML('k-mulai', 'Mulai bekerja') + ymHTML('k-selesai', 'Selesai bekerja (kosongkan tahunnya bila masih bekerja di sini)')
+      + '<label>Negara tempat kerja</label><select class="k-tempat"><option>Indonesia</option><option>Jepang</option><option>Lainnya</option></select>';
   } else if (kind === 'keluarga') {
     d.innerHTML = '<h3>Anggota Keluarga</h3><label>Nama anggota keluarga</label><input class="m-nama" placeholder="Contoh: Sari Santoso">'
       + '<div class="row2"><div><label>Hubungan</label><select class="m-hubungan"><option>Ayah</option><option>Ibu</option><option>Suami</option><option>Istri</option><option>Anak</option><option>Kakak</option><option>Adik</option><option>Lainnya</option></select></div>'
-      + '<div><label>Usia (tahun)</label><input class="m-usia" type="number" min="0" max="120" placeholder="35"></div></div>'
+      + '<div><label>Usia (tahun)<span class="hint">Contoh: 35</span></label><input class="m-usia" type="number" min="0" max="120" placeholder="—"></div></div>'
       + '<div class="row2"><div><label>Pekerjaan</label><input class="m-pekerjaan" placeholder="Contoh: Petani"></div>'
       + '<div><label>Tinggal bersama Anda?</label><select class="m-tinggal"><option>Tinggal bersama</option><option>Tidak tinggal bersama</option></select></div></div>';
   } else {
@@ -506,11 +535,38 @@ function kumpulKeluarga() {
   });
   return out;
 }
+/* ---------- pesan error terlihat (bukan blokir diam) ---------- */
+document.querySelectorAll('section.card[data-step]').forEach(function (s) {
+  var d = document.createElement('div');
+  d.className = 'err'; d.setAttribute('data-errbox', '');
+  s.insertBefore(d, s.firstChild);
+});
+function tampilError(stepN, el, pesan) {
+  var sec = document.querySelector('section.card[data-step="' + stepN + '"]');
+  var box = sec ? sec.querySelector('[data-errbox]') : null;
+  if (box) { box.textContent = '⚠ ' + pesan; box.style.display = 'block'; }
+  if (el) {
+    el.classList.add('fld-err');
+    if (sec && sec.classList.contains('on')) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { el.focus({ preventScroll: true }); } catch (e) { /* fokus opsional */ }
+    }
+  }
+  return false;
+}
+function bersihError() {
+  document.querySelectorAll('[data-errbox]').forEach(function (b) { b.style.display = 'none'; b.textContent = ''; });
+  document.querySelectorAll('.fld-err').forEach(function (e) { e.classList.remove('fld-err'); });
+}
+document.addEventListener('input', function (e) { if (e.target && e.target.classList) e.target.classList.remove('fld-err'); });
+document.addEventListener('change', function (e) { if (e.target && e.target.classList) e.target.classList.remove('fld-err'); });
+
 function validasi(n) {
-  function wajib(id, pesan) { if (!val(id)) { alert(pesan); var e = $(id); if (e) e.focus(); return false; } return true; }
+  function wajib(id, pesan) { if (!val(id)) return tampilError(n, $(id), pesan); return true; }
+  function gagalEl(el, pesan) { return tampilError(n, el, pesan); }
   if (n === 1) {
-    if (!cabang) { alert('Pilih dulu: Anda tinggal di Jepang atau di Indonesia.'); return false; }
-    if (!jalur) { alert('Pilih jalur yang Anda tuju: Tokutei Ginou, Gijinkoku, atau Belum tahu / masih persiapan.'); return false; }
+    if (!cabang) return gagalEl($('card-jepang'), 'Pilih dulu: Anda tinggal di Jepang atau di Indonesia.');
+    if (!jalur) return gagalEl($('card-jalur-tokutei'), 'Pilih jalur yang Anda tuju: Tokutei Ginou, Gijinkoku, atau Belum tahu / masih persiapan.');
     if (!wajib('f-nama', 'Nama lengkap wajib diisi.')) return false;
     if (!wajib('f-katakana', 'Nama dalam katakana wajib diisi.')) return false;
     if (!wajib('f-gender', 'Jenis kelamin wajib dipilih.')) return false;
@@ -558,21 +614,23 @@ function validasi(n) {
     if (jalur !== 'gijinkoku') {
       var sswOk = !!val('f-ssw-bidang') || (jalur === 'persiapan' && $('f-ssw-belum').checked);
       if (!sswOk) {
-        alert(jalur === 'persiapan'
+        return gagalEl($('f-ssw-bidang'), jalur === 'persiapan'
           ? 'Bidang SSW wajib diisi bila sudah lulus, atau centang "Belum punya sertifikat SSW" bila Anda masih persiapan.'
           : 'Bidang SSW wajib diisi (bidang sertifikat Tokutei Ginou yang Anda miliki).');
-        $('f-ssw-bidang').focus(); return false;
       }
     }
   }
   if (n === 5) {
     var edu = kumpulDyn('pendidikan', 'pendidikan-wrap', [['p-sekolah', 'sekolah'], ['p-jurusan', 'jurusan'], ['p-mulai', 'mulai'], ['p-selesai', 'selesai']]);
-    if (!edu.length || !edu[0].sekolah) { alert('Riwayat sekolah wajib diisi minimal 1 sekolah.'); return false; }
-    if (jalur === 'gijinkoku' && !edu[edu.length - 1].jurusan) { alert('Untuk jalur Gijinkoku, jurusan / bidang studi pada pendidikan terakhir (baris sekolah terakhir) wajib diisi.'); return false; }
+    if (!edu.length || !edu[0].sekolah) return gagalEl(document.querySelector('#pendidikan-wrap .dyn .p-sekolah'), 'Riwayat sekolah wajib diisi minimal 1 sekolah.');
+    if (jalur === 'gijinkoku' && !edu[edu.length - 1].jurusan) {
+      var barisEdu = document.querySelectorAll('#pendidikan-wrap .dyn');
+      return gagalEl(barisEdu[barisEdu.length - 1].querySelector('.p-jurusan'), 'Untuk jalur Gijinkoku, jurusan / bidang studi pada pendidikan terakhir (baris sekolah terakhir) wajib diisi.');
+    }
   }
   if (n === 6) {
     var kerja = kumpulDyn('pekerjaan', 'pekerjaan-wrap', [['k-perusahaan', 'perusahaan'], ['k-posisi', 'posisi'], ['k-mulai', 'mulai'], ['k-selesai', 'selesai'], ['k-tempat', 'tempat']]);
-    if (!kerja.length || !kerja[0].perusahaan) { alert('Riwayat pekerjaan wajib diisi minimal 1 pekerjaan.'); return false; }
+    if (!kerja.length || !kerja[0].perusahaan) return gagalEl(document.querySelector('#pekerjaan-wrap .dyn .k-perusahaan'), 'Riwayat pekerjaan wajib diisi minimal 1 pekerjaan.');
   }
   if (n === 7) {
     if (cabang === 'jepang') {
@@ -590,7 +648,7 @@ function validasi(n) {
   if (n === 8 && cabang === 'jepang') {
     var wajibDok = ['d-pas_foto', 'd-zairyu_depan', 'd-zairyu_belakang', 'd-paspor'];
     for (var i = 0; i < wajibDok.length; i++) {
-      if (!$(wajibDok[i]).files.length) { alert('Untuk yang tinggal di Jepang, pas foto, zairyu depan & belakang, dan paspor wajib diunggah.'); $(wajibDok[i]).focus(); return false; }
+      if (!$(wajibDok[i]).files.length) return tampilError(8, $(wajibDok[i]), 'Untuk yang tinggal di Jepang, pas foto, zairyu depan & belakang, dan paspor wajib diunggah.');
     }
   }
   return true;
@@ -686,7 +744,7 @@ function unggahDokumen(receipt, selesai) {
 }
 $('btn-kirim').addEventListener('click', function () {
   for (var n = 1; n < TOTAL_STEP; n++) {
-    if (!validasi(n)) { showStep(n); return; }
+    if (!validasi(n)) { showStep(n); validasi(n); return; } /* validasi ulang sesudah langkah tampil: pesan error + sorotan terlihat */
   }
   var btn = this; btn.disabled = true; btn.textContent = 'Mengirim…';
   var err = $('err'); err.style.display = 'none';
@@ -702,6 +760,7 @@ $('btn-kirim').addEventListener('click', function () {
       body: JSON.stringify(body)
     }).then(function (r) {
       if (r.ok) {
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* abaikan */ }
         document.querySelectorAll('section.card').forEach(function (s) { s.classList.remove('on'); s.style.display = 'none'; });
         $('stepbar').style.display = 'none';
         $('sukses').style.display = 'block';
@@ -717,8 +776,78 @@ $('btn-kirim').addEventListener('click', function () {
     });
   });
 });
+/* ---------- draf otomatis (localStorage, perangkat kandidat sendiri) ---------- */
+var DRAFT_KEY = 'mtgi_cv_draft_v1';
+function kumpulDraft() {
+  var d = { v: 1, cabang: cabang, jalur: jalur, fields: {}, dyn: {} };
+  document.querySelectorAll('main input[id], main select[id], main textarea[id]').forEach(function (e) {
+    if (e.type === 'file' || e.type === 'radio') return;
+    d.fields[e.id] = e.type === 'checkbox' ? !!e.checked : e.value;
+  });
+  ['pendidikan-wrap', 'pekerjaan-wrap', 'sertifikat-lain-wrap', 'keluarga-wrap'].forEach(function (w) {
+    var arr = [];
+    document.querySelectorAll('#' + w + ' .dyn').forEach(function (row) {
+      var o = {};
+      row.querySelectorAll('input, select, textarea').forEach(function (e) {
+        var cls = (e.className || '').split(' ')[0];
+        if (cls) o[cls] = e.value;
+      });
+      arr.push(o);
+    });
+    d.dyn[w] = arr;
+  });
+  return d;
+}
+var draftTimer = null;
+function jadwalSimpanDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(function () {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(kumpulDraft())); } catch (e) { /* mode privat dll: abaikan */ }
+  }, 400);
+}
+document.addEventListener('input', jadwalSimpanDraft);
+document.addEventListener('change', jadwalSimpanDraft);
+function pulihkanDraft() {
+  var d = null;
+  try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { /* abaikan */ }
+  if (!d || !d.fields) return;
+  if (d.cabang) { var rc = document.querySelector('input[name="cabang"][value="' + d.cabang + '"]'); if (rc) { rc.checked = true; cabangChanged(); } }
+  if (d.jalur) { var rj = document.querySelector('input[name="jalur"][value="' + d.jalur + '"]'); if (rj) { rj.checked = true; jalurChanged(); } }
+  Object.keys(d.fields).forEach(function (id) {
+    if (id === 'f-bahasa-level') return; /* diisi sesudah opsi level dibangun ulang */
+    var e = $(id); if (!e) return;
+    if (e.type === 'checkbox') e.checked = !!d.fields[id]; else e.value = d.fields[id];
+  });
+  var bj = $('f-bahasa-jenis');
+  bj.dispatchEvent(new Event('change', { bubbles: true }));
+  if (d.fields['f-bahasa-level']) $('f-bahasa-level').value = d.fields['f-bahasa-level'];
+  terapkanSswBelum();
+  var pemeta = { 'pendidikan-wrap': ['pendidikan', 4], 'pekerjaan-wrap': ['pekerjaan', 7], 'sertifikat-lain-wrap': ['sertifikat', 3], 'keluarga-wrap': ['keluarga', 4] };
+  Object.keys(pemeta).forEach(function (w) {
+    var rows = (d.dyn || {})[w] || [];
+    var wrap = $(w);
+    while (wrap.children.length < rows.length && wrap.children.length < pemeta[w][1]) addDyn(pemeta[w][0], w, pemeta[w][1]);
+    rows.forEach(function (o, i) {
+      var row = wrap.children[i]; if (!row) return;
+      Object.keys(o).forEach(function (cls) {
+        var e = row.querySelector('.' + cls); if (e) e.value = o[cls];
+      });
+    });
+  });
+  document.querySelectorAll('.dyn').forEach(function (row) {
+    ['p-mulai', 'p-selesai', 'k-mulai', 'k-selesai'].forEach(function (base) { gabungYM(row, base); });
+  });
+  terapkanCabang();
+}
+$('btn-ulang').addEventListener('click', function () {
+  if (!confirm('Hapus draf & semua isian, lalu mulai dari awal?')) return;
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* abaikan */ }
+  location.reload();
+});
+
 cabangChanged();
 jalurChanged();
+pulihkanDraft();
 showStep(1);
 </script>
 </body>
