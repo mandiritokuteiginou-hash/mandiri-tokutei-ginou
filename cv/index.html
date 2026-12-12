@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formulir CV — Mandiri Tokutei Ginou</title>
-<meta name="description" content="Isi satu formulir CV di Mandiri Tokutei Ginou. Data Anda tersimpan dan dapat dibuatkan CV dalam berbagai format mitra Jepang.">
+<meta name="description" content="Isi satu formulir CV di Mandiri Tokutei Ginou. Data Anda tersimpan dan dapat dibuatkan CV dalam berbagai format resmi yang digunakan perusahaan-perusahaan di Jepang.">
 <link rel="icon" href="/favicon.svg">
 <style>
   :root{ --navy:#1d3470; --navy2:#0a1633; --gold:#c9a227; --gold2:#e8cb6d; --cream:#f4f1e6; --ink:#1c2333; --mut:#5b6478; --line:#d8dce8; --ok:#1e7d46; --err:#b3261e; }
@@ -24,8 +24,10 @@
   section.card h2{ margin:0 0 4px; font-size:19px; color:var(--navy2); }
   section.card .sub{ margin:0 0 14px; font-size:13.5px; color:var(--mut); }
   label{ display:block; font-size:13.5px; font-weight:600; margin:14px 0 5px; }
-  label .req{ color:var(--err); }
   label .hint{ display:block; font-weight:400; font-size:12.5px; color:var(--mut); margin-top:2px; }
+  .bdg{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:9px; margin-left:6px; vertical-align:1px; }
+  .b-w{ background:#fdecea; color:var(--err); border:1px solid #f3c1bd; }
+  .b-o{ background:#eef0f6; color:var(--mut); border:1px solid var(--line); }
   input,select,textarea{ width:100%; padding:11px 12px; font-size:16px; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
   input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(29,52,112,.15); }
   textarea{ min-height:74px; resize:vertical; }
@@ -55,138 +57,143 @@
 <header>
   <div class="brand">Mandiri Tokutei Ginou</div>
   <h1>Formulir CV</h1>
-  <p>Isi satu kali dengan data yang benar. Tim kami akan membuatkan CV Anda dalam format resmi mitra-mitra Jepang dari data ini.</p>
+  <p>Cukup isi satu kali dengan data yang benar dan lengkap. Tim Mandiri Tokutei Ginou akan menyusun CV Anda dalam format resmi yang digunakan oleh perusahaan-perusahaan di Jepang.</p>
 </header>
 <main>
   <div class="steps" id="stepbar"></div>
 
-  <!-- LANGKAH 1: CABANG -->
+  <!-- BAGIAN 1: CABANG & IDENTITAS -->
   <section class="card" data-step="1">
-    <h2>Anda tinggal di mana saat ini?</h2>
-    <p class="sub">Pilihan ini menentukan data &amp; dokumen yang wajib diisi.</p>
+    <h2>Cabang &amp; Identitas</h2>
+    <p class="sub">Pilihan domisili menentukan data &amp; dokumen yang wajib diisi. Tulis nama persis seperti di paspor / kartu identitas Anda.</p>
+    <label>Anda tinggal di mana saat ini? <span class="bdg b-w">Wajib</span></label>
     <div class="radio-cards">
       <label id="card-jepang"><input type="radio" name="cabang" value="jepang"> 🇯🇵 Sudah di Jepang</label>
       <label id="card-indonesia"><input type="radio" name="cabang" value="indonesia"> 🇮🇩 Di Indonesia</label>
     </div>
-  </section>
-
-  <!-- LANGKAH 2: IDENTITAS -->
-  <section class="card" data-step="2">
-    <h2>Identitas</h2>
-    <p class="sub">Tulis nama persis seperti di paspor / kartu identitas Anda.</p>
-    <label>Nama lengkap <span class="req">*</span></label>
-    <input id="f-nama" autocomplete="name" placeholder="Contoh: WAGIMIN">
-    <label>Nama dalam katakana <span class="req">*</span><span class="hint">Contoh: ワギミン. Bila belum tahu, tulis perkiraan bunyinya.</span></label>
-    <input id="f-katakana" placeholder="Contoh: ワギミン">
+    <label>Nama lengkap <span class="bdg b-w">Wajib</span></label>
+    <input id="f-nama" autocomplete="name" placeholder="Contoh: BUDI SANTOSO">
+    <label>Nama dalam katakana <span class="bdg b-w">Wajib</span><span class="hint">Contoh: ブディ・サントソ. Bila belum tahu, tulis perkiraan bunyinya.</span></label>
+    <input id="f-katakana" placeholder="Contoh: ブディ・サントソ">
     <div class="row2">
-      <div><label>Jenis kelamin <span class="req">*</span></label>
+      <div><label>Jenis kelamin <span class="bdg b-w">Wajib</span></label>
         <select id="f-gender"><option value="">— Pilih —</option><option>Laki-laki</option><option>Perempuan</option></select></div>
-      <div><label>Tanggal lahir <span class="req">*</span></label>
+      <div><label>Tanggal lahir <span class="bdg b-w">Wajib</span></label>
         <input id="f-tanggal_lahir" type="date"></div>
     </div>
     <div class="row2">
-      <div><label>Tempat lahir <span class="req">*</span></label>
-        <input id="f-tempat_lahir" placeholder="Contoh: Boyolali"></div>
-      <div><label>Kewarganegaraan</label>
+      <div><label>Tempat lahir <span class="bdg b-w">Wajib</span></label>
+        <input id="f-tempat_lahir" placeholder="Contoh: Jakarta"></div>
+      <div><label>Kewarganegaraan <span class="bdg b-w">Wajib</span></label>
         <input id="f-kewarganegaraan" value="Indonesia"></div>
-    </div>
-    <label>Alamat lengkap di Indonesia <span class="req">*</span><span class="hint">Jalan, RT/RW, kelurahan, kecamatan, kota/kabupaten, provinsi.</span></label>
-    <textarea id="f-alamat" placeholder="Contoh: Jl. Matraman Jaya RT.005/006 No.19, Kel. Pegangsaan, Kec. Menteng, Jakarta Pusat"></textarea>
-    <div class="jp-only">
-      <label>Alamat Anda di Jepang <span class="req">*</span><span class="hint">Persis seperti di kartu zairyu (residence card).</span></label>
-      <textarea id="f-alamat_jp-alamat" placeholder="Contoh: 静岡県御殿場市萩原992-502"></textarea>
-      <div class="row2">
-        <div><label>Kode pos Jepang <span class="req">*</span></label>
-          <input id="f-alamat_jp-kode_pos" inputmode="numeric" placeholder="412-0042"></div>
-        <div><label>Furigana alamat (bila tahu)</label>
-          <input id="f-alamat_jp-furigana" placeholder="しずおかけんごてんばし…"></div>
-      </div>
-      <label>Nomor telepon Jepang</label>
-      <input id="f-telepon_jp" inputmode="tel" placeholder="+81 80-0000-0000">
-    </div>
-    <div class="row2">
-      <div><label>Nomor WhatsApp aktif <span class="req">*</span></label>
-        <input id="f-wa" inputmode="tel" placeholder="+62 812-3456-7890"></div>
-      <div><label>E-mail <span class="req">*</span></label>
-        <input id="f-email" type="email" autocomplete="email" placeholder="nama@email.com"></div>
     </div>
   </section>
 
-  <!-- LANGKAH 3: KELUARGA & FISIK -->
+  <!-- BAGIAN 2: KONTAK & ALAMAT -->
+  <section class="card" data-step="2">
+    <h2>Kontak &amp; Alamat</h2>
+    <p class="sub">Nomor WhatsApp &amp; e-mail dipakai tim kami untuk menghubungi Anda.</p>
+    <div class="row2">
+      <div><label>Nomor WhatsApp aktif <span class="bdg b-w">Wajib</span></label>
+        <input id="f-wa" inputmode="tel" placeholder="+62 812-0000-0000"></div>
+      <div><label>E-mail <span class="bdg b-w">Wajib</span></label>
+        <input id="f-email" type="email" autocomplete="email" placeholder="budi.santoso@example.com"></div>
+    </div>
+    <div class="fld" data-wj="O" data-wi="W">
+      <label><span id="lbl-alamat">Alamat lengkap di Indonesia</span> <span class="bdg" data-wj="O" data-wi="W"></span><span class="hint" id="hint-alamat">Jalan, RT/RW, kelurahan, kecamatan, kota/kabupaten, provinsi.</span></label>
+      <textarea id="f-alamat" placeholder="Contoh: Jl. Merdeka No. 1, Jakarta Pusat"></textarea>
+    </div>
+    <div class="fld" data-wj="W" data-wi="-">
+      <label>Alamat Anda di Jepang <span class="bdg" data-wj="W" data-wi="-"></span><span class="hint">Persis seperti di kartu zairyu (residence card).</span></label>
+      <textarea id="f-alamat_jp-alamat" placeholder="Contoh: 東京都千代田区千代田1-1"></textarea>
+      <div class="row2">
+        <div><label>Kode pos Jepang <span class="bdg" data-wj="W" data-wi="-"></span></label>
+          <input id="f-alamat_jp-kode_pos" inputmode="numeric" placeholder="100-0001"></div>
+        <div><label>Furigana alamat (bila tahu) <span class="bdg b-o">Opsional</span></label>
+          <input id="f-alamat_jp-furigana" placeholder="とうきょうとちよだくちよだ…"></div>
+      </div>
+    </div>
+    <div class="fld" data-wj="W" data-wi="-">
+      <label>Nomor telepon Jepang <span class="bdg" data-wj="W" data-wi="-"></span></label>
+      <input id="f-telepon_jp" inputmode="tel" placeholder="+81 80-0000-0000">
+    </div>
+  </section>
+
+  <!-- BAGIAN 3: KELUARGA & FISIK -->
   <section class="card" data-step="3">
     <h2>Keluarga &amp; Data Pribadi</h2>
     <p class="sub">Data ini tercantum di format CV Jepang.</p>
     <div class="row2">
-      <div><label>Status pernikahan <span class="req">*</span></label>
+      <div><label>Status pernikahan <span class="bdg b-w">Wajib</span></label>
         <select id="f-status_pernikahan"><option value="">— Pilih —</option><option>Belum menikah</option><option>Menikah</option><option>Cerai</option></select></div>
-      <div><label>Jumlah anak</label>
+      <div><label>Jumlah anak <span class="bdg b-w">Wajib</span></label>
         <input id="f-anak_jumlah" type="number" min="0" max="20" placeholder="0"></div>
     </div>
-    <label>Anak tinggal di mana?<span class="hint">Contoh: semua di Indonesia / 1 anak ikut di Jepang.</span></label>
+    <label>Anak tinggal di mana? <span class="bdg b-w">Wajib</span><span class="hint">Contoh: semua di Indonesia / 1 anak ikut di Jepang. Isi "—" bila belum punya anak.</span></label>
     <input id="f-anak_posisi" placeholder="Semua di Indonesia">
-    <label>Berapa teman / kerabat Anda yang tinggal di Jepang?</label>
+    <label>Berapa teman / kerabat Anda yang tinggal di Jepang? <span class="bdg b-w">Wajib</span></label>
     <input id="f-kerabat_jp_jumlah" type="number" min="0" max="99" placeholder="0">
     <div class="row3">
-      <div><label>Tinggi (cm) <span class="req">*</span></label><input id="f-tinggi_cm" type="number" min="100" max="230" placeholder="167"></div>
-      <div><label>Berat (kg) <span class="req">*</span></label><input id="f-berat_kg" type="number" min="30" max="200" placeholder="60"></div>
-      <div><label>Golongan darah</label>
+      <div><label>Tinggi (cm) <span class="bdg b-w">Wajib</span></label><input id="f-tinggi_cm" type="number" min="100" max="230" placeholder="170"></div>
+      <div><label>Berat (kg) <span class="bdg b-w">Wajib</span></label><input id="f-berat_kg" type="number" min="30" max="200" placeholder="65"></div>
+      <div><label>Golongan darah <span class="bdg b-o">Opsional</span></label>
         <select id="f-golongan_darah"><option value="">—</option><option>A</option><option>B</option><option>AB</option><option>O</option><option>Tidak tahu</option></select></div>
     </div>
     <div class="row2">
-      <div><label>Penglihatan mata kanan</label>
+      <div><label>Penglihatan mata kanan <span class="bdg b-w">Wajib</span></label>
         <select id="f-penglihatan_kanan"><option>Normal</option><option>Minus</option><option>Plus</option><option>Silinder</option></select></div>
-      <div><label>Penglihatan mata kiri</label>
+      <div><label>Penglihatan mata kiri <span class="bdg b-w">Wajib</span></label>
         <select id="f-penglihatan_kiri"><option>Normal</option><option>Minus</option><option>Plus</option><option>Silinder</option></select></div>
     </div>
     <div class="row2">
-      <div><label>Agama</label>
+      <div><label>Agama <span class="bdg b-w">Wajib</span></label>
         <select id="f-agama"><option value="">— Pilih —</option><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Konghucu</option><option>Lainnya</option></select></div>
-      <div><label>Tangan yang lebih dominan</label>
+      <div><label>Tangan yang lebih dominan <span class="bdg b-o">Opsional</span></label>
         <select id="f-tangan_dominan"><option>Kanan</option><option>Kiri</option></select></div>
     </div>
     <div class="row2">
-      <div><label>Apakah Anda merokok?</label>
+      <div><label>Apakah Anda merokok? <span class="bdg b-w">Wajib</span></label>
         <select id="f-merokok"><option>Tidak</option><option>Ya</option></select></div>
-      <div><label>Apakah Anda punya tato?</label>
+      <div><label>Apakah Anda punya tato? <span class="bdg b-w">Wajib</span></label>
         <select id="f-tato"><option>Tidak ada</option><option>Ada</option></select></div>
     </div>
   </section>
 
-  <!-- LANGKAH 4: VISA & KUALIFIKASI -->
+  <!-- BAGIAN 4: VISA & KUALIFIKASI -->
   <section class="card" data-step="4">
     <h2>Visa &amp; Kualifikasi</h2>
     <p class="sub">Isi sesuai sertifikat yang benar-benar Anda miliki.</p>
-    <div class="jp-only">
-      <label>Status izin tinggal (visa) Anda saat ini <span class="req">*</span></label>
+    <div class="fld" data-wj="W" data-wi="O">
+      <label><span id="lbl-izin">Status izin tinggal (visa)</span> <span class="bdg" data-wj="W" data-wi="O"></span></label>
       <input id="f-status_izin_tinggal" placeholder="Contoh: 特定技能1号 / Tokutei Ginou 1">
-      <label>Zairyu card berlaku sampai <span class="req">*</span></label>
+      <label><span id="lbl-berlaku">Zairyu card berlaku sampai</span> <span class="bdg" data-wj="W" data-wi="O"></span></label>
       <input id="f-izin_tinggal_berlaku_sampai" type="date">
     </div>
-    <label>Riwayat magang (TITP) di Jepang<span class="hint">Contoh: 3 tahun (2013–2016, Ever Co., Ltd.). Kosongkan bila tidak pernah magang.</span></label>
+    <label>Riwayat magang (TITP) di Jepang <span class="bdg b-o">Opsional</span><span class="hint">Contoh: 3 tahun (2020–2023). Tulis "Tidak pernah magang" bila tidak pernah.</span></label>
     <input id="f-riwayat_magang" placeholder="Tidak pernah magang">
     <div class="row2">
-      <div><label>Total lama tinggal di Jepang</label><input id="f-total_tinggal_jp" placeholder="Contoh: 6 tahun 9 bulan"></div>
-      <div><label>Total masa Tokutei Ginou 1 (TG1)</label><input id="f-total_tg1" placeholder="Contoh: 3 tahun 9 bulan"></div>
+      <div><label>Total lama tinggal di Jepang <span class="bdg b-o">Opsional</span><span class="hint">Wajib diisi bila Anda pernah tinggal / magang di Jepang.</span></label><input id="f-total_tinggal_jp" placeholder="Contoh: 3 tahun"></div>
+      <div><label>Total masa Tokutei Ginou 1 (TG1) <span class="bdg b-o">Opsional</span><span class="hint">Wajib diisi bila Anda pernah tinggal / magang di Jepang.</span></label><input id="f-total_tg1" placeholder="Contoh: 2 tahun"></div>
     </div>
-    <label>Sertifikat Bahasa Jepang <span class="req">*</span></label>
+    <label>Sertifikat Bahasa Jepang <span class="bdg b-w">Wajib</span></label>
     <div class="row3">
       <div><select id="f-bahasa-jenis"><option value="">— Pilih —</option><option>JLPT</option><option>JFT-Basic</option><option>JPT</option><option>Tidak ada</option></select></div>
       <div><select id="f-bahasa-level"><option value="">Level</option></select></div>
       <div><input id="f-bahasa-skor" placeholder="Skor (bila ada)"></div>
     </div>
     <div class="row2">
-      <div><label>Tahun lulus bahasa</label><input id="f-bahasa-tahun" type="number" min="1990" max="2100" placeholder="2021"></div>
-      <div><label>Bulan lulus</label><input id="f-bahasa-bulan" type="number" min="1" max="12" placeholder="11"></div>
+      <div><label>Tahun lulus bahasa <span class="bdg b-o">Opsional</span></label><input id="f-bahasa-tahun" type="number" min="1990" max="2100" placeholder="2024"></div>
+      <div><label>Bulan lulus <span class="bdg b-o">Opsional</span></label><input id="f-bahasa-bulan" type="number" min="1" max="12" placeholder="6"></div>
     </div>
-    <label>Bahasa lain yang dikuasai</label>
+    <label>Bahasa lain yang dikuasai <span class="bdg b-o">Opsional</span></label>
     <input id="f-bahasa_lain" placeholder="Contoh: Inggris">
-    <label>Sertifikat SSW (Tokutei Ginou)</label>
+    <label>Sertifikat SSW (Tokutei Ginou) — bidang <span class="bdg b-w">Wajib</span></label>
     <div class="row3">
       <div><input id="f-ssw-bidang" placeholder="Bidang, contoh: Pertanian"></div>
       <div><input id="f-ssw-tahun" type="number" min="1990" max="2100" placeholder="Tahun lulus"></div>
       <div><input id="f-ssw-bulan" type="number" min="1" max="12" placeholder="Bulan"></div>
     </div>
-    <label>Sertifikat Senmonkyuu / Hyoukachousho (khusus mantan magang)</label>
+    <label>Sertifikat Senmonkyuu / Hyoukachousho (khusus mantan magang) <span class="bdg b-o">Opsional</span></label>
     <div class="row3">
       <div><select id="f-senmonkyuu-ada"><option value="tidak">Tidak punya</option><option value="ada">Punya</option></select></div>
       <div><input id="f-senmonkyuu-bidang" placeholder="Bidang senmonkyuu"></div>
@@ -196,67 +203,83 @@
     <button type="button" class="btn btn-ghost btn-small" id="btn-add-sertifikat">+ Tambah sertifikat lain</button>
   </section>
 
-  <!-- LANGKAH 5: SEKOLAH -->
+  <!-- BAGIAN 5: PENDIDIKAN -->
   <section class="card" data-step="5">
     <h2>Riwayat Sekolah</h2>
-    <p class="sub">Dari yang paling lama sampai terakhir (maksimal 4 sekolah).</p>
+    <p class="sub">Minimal 1 sekolah. Dari yang paling lama sampai terakhir (maksimal 4 sekolah).</p>
     <div id="pendidikan-wrap"></div>
     <button type="button" class="btn btn-ghost btn-small" id="btn-add-pendidikan">+ Tambah sekolah</button>
   </section>
 
-  <!-- LANGKAH 6: PEKERJAAN -->
+  <!-- BAGIAN 6: RIWAYAT KERJA -->
   <section class="card" data-step="6">
     <h2>Riwayat Pekerjaan</h2>
-    <p class="sub">Semua pekerjaan, termasuk magang &amp; Tokutei Ginou di Jepang (maksimal 7).</p>
+    <p class="sub">Minimal 1 pekerjaan. Semua pekerjaan, termasuk magang &amp; Tokutei Ginou di Jepang (maksimal 7).</p>
     <div id="pekerjaan-wrap"></div>
     <button type="button" class="btn btn-ghost btn-small" id="btn-add-pekerjaan">+ Tambah pekerjaan</button>
   </section>
 
-  <!-- LANGKAH 7: PEKERJAAN KINI -->
+  <!-- BAGIAN 7: PEKERJAAN KINI & KETERSEDIAAN -->
   <section class="card" data-step="7">
-    <h2>Pekerjaan Saat Ini</h2>
-    <p class="sub">Pekerjaan Anda sekarang / terakhir.</p>
+    <h2>Pekerjaan Saat Ini &amp; Ketersediaan</h2>
+    <p class="sub">Pekerjaan Anda sekarang / terakhir, dan pekerjaan yang Anda cari.</p>
     <div class="row2">
-      <div><label>Nama perusahaan</label><input id="f-pk-perusahaan" placeholder="Contoh: Asia Group"></div>
-      <div><label>Jenis pekerjaan</label><input id="f-pk-jenis" placeholder="Contoh: Pertanian — budidaya sayur"></div>
+      <div class="fld" data-wj="W" data-wi="O"><label>Nama perusahaan <span class="bdg" data-wj="W" data-wi="O"></span></label><input id="f-pk-perusahaan" placeholder="Contoh: PT Sumber Makmur"></div>
+      <div class="fld" data-wj="W" data-wi="O"><label>Jenis pekerjaan <span class="bdg" data-wj="W" data-wi="O"></span></label><input id="f-pk-jenis" placeholder="Contoh: Pabrik — operator produksi"></div>
     </div>
     <div class="row3">
-      <div><label>Gaji kotor</label><input id="f-pk-gaji_kotor" placeholder="¥1.150/jam"></div>
-      <div><label>Gaji bersih</label><input id="f-pk-gaji_bersih" placeholder="¥250.000/bulan"></div>
-      <div><label>Bonus</label><input id="f-pk-bonus" placeholder="Tidak ada / ¥…"></div>
+      <div class="fld" data-wj="W" data-wi="O"><label>Gaji kotor <span class="bdg" data-wj="W" data-wi="O"></span></label><input id="f-pk-gaji_kotor" placeholder="¥1.200/jam"></div>
+      <div class="fld" data-wj="W" data-wi="O"><label>Gaji bersih <span class="bdg" data-wj="W" data-wi="O"></span></label><input id="f-pk-gaji_bersih" placeholder="¥200.000/bulan"></div>
+      <div class="fld" data-wj="W" data-wi="O"><label>Bonus <span class="bdg" data-wj="W" data-wi="O"></span></label><input id="f-pk-bonus" placeholder="Tidak ada / ¥…"></div>
     </div>
-    <label>Status resign</label>
-    <select id="f-pk-sudah_resign"><option value="belum">Masih bekerja</option><option value="sudah">Sudah resign</option></select>
-    <div class="row2">
-      <div><label>Tanggal resign / rencana resign</label><input id="f-pk-tanggal_resign" type="date"></div>
-      <div><label>Tanggal bisa mulai kerja baru</label><input id="f-pk-tanggal_mulai" type="date"></div>
+    <div class="fld" data-wj="W" data-wi="-">
+      <label>Status resign <span class="bdg" data-wj="W" data-wi="-"></span></label>
+      <select id="f-pk-sudah_resign"><option value="belum">Masih bekerja</option><option value="sudah">Sudah resign</option></select>
+      <label>Tanggal resign <span class="bdg" data-wj="W" data-wi="-"></span><span class="hint">Wajib diisi bila sudah resign. Bila masih bekerja, isi tanggal rencana resign bila sudah tahu.</span></label>
+      <input id="f-pk-tanggal_resign" type="date">
     </div>
-    <label>Motivasi melamar (opsional)<span class="hint">Bahasa Jepang bila bisa; Bahasa Indonesia juga boleh — tim kami yang menerjemahkan.</span></label>
+    <label>Tanggal bisa mulai kerja baru <span class="bdg b-w">Wajib</span></label>
+    <input id="f-pk-tanggal_mulai" type="date">
+    <label>Pekerjaan yang Anda cari <span class="bdg b-w">Wajib</span><span class="hint">Contoh: 特定技能・農業 (Tokutei Ginou bidang Pertanian) di wilayah Kanto.</span></label>
+    <input id="f-pekerjaan_dicari" placeholder="Contoh: Tokutei Ginou bidang Pertanian">
+    <div class="fld" data-wj="W" data-wi="O">
+      <label>Alasan pindah kerja <span class="bdg" data-wj="W" data-wi="O"></span></label>
+      <textarea id="f-alasan_pindah" placeholder="Contoh: kontrak selesai / ingin bidang yang sesuai sertifikat"></textarea>
+    </div>
+    <label>Motivasi melamar <span class="bdg b-o">Opsional</span><span class="hint">Bahasa Jepang bila bisa; Bahasa Indonesia juga boleh — tim kami yang menerjemahkan.</span></label>
     <textarea id="f-motivasi" placeholder="Tulis motivasi Anda bekerja di Jepang…"></textarea>
   </section>
 
-  <!-- LANGKAH 8: DOKUMEN -->
+  <!-- BAGIAN 8: DOKUMEN -->
   <section class="card" data-step="8">
     <h2>Unggah Dokumen</h2>
     <p class="sub" id="dok-sub">Foto dokumen yang jelas (JPG/PNG/PDF).</p>
-    <label>Pas foto terbaru <span class="req jp-req">*</span></label>
+    <label>Pas foto terbaru <span class="bdg" data-wj="W" data-wi="O"></span></label>
     <input type="file" id="d-pas_foto" accept="image/*,.pdf">
-    <div class="jp-only">
-      <label>Zairyu card — depan <span class="req">*</span></label>
+    <div class="fld" id="zairyu-wrap" data-wj="W" data-wi="O">
+      <label>Zairyu card — depan <span class="bdg" data-wj="W" data-wi="O"></span></label>
       <input type="file" id="d-zairyu_depan" accept="image/*,.pdf">
-      <label>Zairyu card — belakang <span class="req">*</span></label>
+      <label>Zairyu card — belakang <span class="bdg" data-wj="W" data-wi="O"></span></label>
       <input type="file" id="d-zairyu_belakang" accept="image/*,.pdf">
     </div>
-    <label>Paspor <span class="req jp-req">*</span></label>
+    <label>Paspor <span class="bdg" data-wj="W" data-wi="O"></span></label>
     <input type="file" id="d-paspor" accept="image/*,.pdf">
-    <label>Sertifikat bahasa (JLPT/JFT/JPT)</label>
+    <label>Sertifikat bahasa (JLPT/JFT/JPT) <span class="bdg b-o">Opsional</span></label>
     <input type="file" id="d-sertifikat_bahasa" accept="image/*,.pdf">
-    <label>Sertifikat SSW</label>
+    <label>Sertifikat SSW <span class="bdg b-o">Opsional</span></label>
     <input type="file" id="d-sertifikat_ssw" accept="image/*,.pdf">
   </section>
 
-  <!-- LANGKAH 9: KIRIM -->
+  <!-- BAGIAN 9: SUSUNAN KELUARGA -->
   <section class="card" data-step="9">
+    <h2>Susunan Keluarga</h2>
+    <p class="sub">Opsional — bagian ini dipakai untuk format CV tertentu (Jinzainesia). Anggota keluarga inti: ayah, ibu, pasangan, anak, saudara kandung. Boleh dikosongkan.</p>
+    <div id="keluarga-wrap"></div>
+    <button type="button" class="btn btn-ghost btn-small" id="btn-add-keluarga">+ Tambah anggota keluarga</button>
+  </section>
+
+  <!-- BAGIAN 10: KIRIM -->
+  <section class="card" data-step="10">
     <h2>Periksa &amp; Kirim</h2>
     <p class="sub">Pastikan data Anda benar. Sesudah terkirim, Anda menerima nomor tanda terima — simpan nomor itu.</p>
     <div id="ringkasan" style="font-size:14px; line-height:1.65;"></div>
@@ -287,7 +310,8 @@
 
 <script>
 var SUPABASE_CFG = { url: 'https://wqasnzrshrxgrfeaxtom.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndxYXNuenJzaHJ4Z3JmZWF4dG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NDQyMDYsImV4cCI6MjExMDMyMDIwNn0.bwxB0EosuETkOncXV26Lh4JpeN_frUPtJBmnURqSdq4' };
-var STEP_NAMES = ['Mulai','Identitas','Keluarga','Visa','Sekolah','Pekerjaan','Pekerjaan Kini','Dokumen','Kirim'];
+var STEP_NAMES = ['Cabang & Identitas','Kontak & Alamat','Keluarga & Fisik','Visa & Kualifikasi','Pendidikan','Riwayat Kerja','Pekerjaan Kini','Dokumen','Susunan Keluarga','Kirim'];
+var TOTAL_STEP = 10;
 var step = 1, cabang = '';
 var $ = function (id) { return document.getElementById(id); };
 var val = function (id) { var e = $(id); return e ? e.value.trim() : ''; };
@@ -304,24 +328,56 @@ function showStep(n) {
     s.classList.toggle('on', +s.getAttribute('data-step') === n);
   });
   $('sukses').classList.remove('on'); $('sukses').style.display = 'none';
-  $('wizard-nav').style.display = (n === 9) ? 'none' : 'flex';
+  $('wizard-nav').style.display = (n === TOTAL_STEP) ? 'none' : 'flex';
   $('btn-back').style.visibility = n === 1 ? 'hidden' : 'visible';
-  $('btn-next').textContent = n === 8 ? 'Periksa Data →' : 'Lanjut →';
-  if (n === 9) renderRingkasan();
+  $('btn-next').textContent = n === TOTAL_STEP - 1 ? 'Periksa Data →' : 'Lanjut →';
+  if (n === TOTAL_STEP) renderRingkasan();
   renderStepbar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function exJepang() {
+  var r = val('f-riwayat_magang');
+  return !!r && !/tidak pernah/i.test(r);
+}
+function statusUntuk(el) { return cabang === 'jepang' ? el.getAttribute('data-wj') : el.getAttribute('data-wi'); }
+function terapkanCabang() {
+  document.querySelectorAll('.fld[data-wj]').forEach(function (el) {
+    var st = statusUntuk(el);
+    el.style.display = st === '-' ? 'none' : '';
+  });
+  /* zairyu untuk cabang Indonesia hanya tampil bila mengaku ex-Jepang, dan opsional */
+  if (cabang === 'indonesia') $('zairyu-wrap').style.display = exJepang() ? '' : 'none';
+  document.querySelectorAll('.bdg[data-wj]').forEach(function (el) {
+    var st = statusUntuk(el);
+    if (st === 'W') { el.textContent = 'Wajib'; el.className = 'bdg b-w'; }
+    else if (st === 'O') { el.textContent = 'Opsional'; el.className = 'bdg b-o'; }
+    else { el.textContent = ''; el.className = 'bdg'; el.style.display = 'none'; return; }
+    el.style.display = '';
+  });
+  if (cabang === 'jepang') {
+    $('lbl-alamat').textContent = 'Alamat asal di Indonesia (tempat tinggal keluarga)';
+    $('hint-alamat').textContent = 'Alamat keluarga / asal Anda di Indonesia. Bukan domisili Anda saat ini.';
+    $('lbl-izin').textContent = 'Status izin tinggal (visa) Anda saat ini';
+    $('lbl-berlaku').textContent = 'Zairyu card berlaku sampai';
+  } else {
+    $('lbl-alamat').textContent = 'Alamat lengkap di Indonesia';
+    $('hint-alamat').textContent = 'Jalan, RT/RW, kelurahan, kecamatan, kota/kabupaten, provinsi.';
+    $('lbl-izin').textContent = 'Status izin tinggal terakhir saat di Jepang (bila pernah tinggal di Jepang)';
+    $('lbl-berlaku').textContent = 'Zairyu card terakhir berlaku sampai (bila ada)';
+  }
+  $('dok-sub').textContent = cabang === 'jepang'
+    ? 'Untuk yang tinggal di Jepang: pas foto, zairyu depan & belakang, dan paspor WAJIB diunggah.'
+    : 'Foto dokumen yang jelas (JPG/PNG/PDF). Untuk yang di Indonesia semua unggahan bersifat opsional, tetapi pas foto & paspor sangat membantu.';
 }
 function cabangChanged() {
   cabang = document.querySelector('input[name="cabang"]:checked') ? document.querySelector('input[name="cabang"]:checked').value : '';
   $('card-jepang').classList.toggle('sel', cabang === 'jepang');
   $('card-indonesia').classList.toggle('sel', cabang === 'indonesia');
-  document.querySelectorAll('.jp-only').forEach(function (e) { e.style.display = cabang === 'indonesia' ? 'none' : 'block'; });
-  document.querySelectorAll('.jp-req').forEach(function (e) { e.style.display = cabang === 'indonesia' ? 'none' : 'inline'; });
-  $('dok-sub').textContent = cabang === 'jepang'
-    ? 'Untuk yang tinggal di Jepang: pas foto, zairyu depan & belakang, dan paspor WAJIB diunggah.'
-    : 'Foto dokumen yang jelas (JPG/PNG/PDF). Untuk yang di Indonesia semua unggahan bersifat opsional, tetapi pas foto & paspor sangat membantu.';
+  terapkanCabang();
 }
 document.querySelectorAll('input[name="cabang"]').forEach(function (r) { r.addEventListener('change', cabangChanged); });
+$('f-riwayat_magang').addEventListener('input', terapkanCabang);
+$('f-riwayat_magang').addEventListener('change', terapkanCabang);
 
 /* level bahasa tergantung jenis */
 $('f-bahasa-jenis').addEventListener('change', function () {
@@ -335,15 +391,21 @@ $('f-bahasa-jenis').addEventListener('change', function () {
 function dynRow(kind, idx) {
   var d = document.createElement('div'); d.className = 'dyn'; d.dataset.kind = kind;
   if (kind === 'pendidikan') {
-    d.innerHTML = '<h3>Sekolah</h3><label>Nama sekolah</label><input class="p-sekolah" placeholder="Contoh: SMK Muhammadiyah 01 Boyolali">'
+    d.innerHTML = '<h3>Sekolah</h3><label>Nama sekolah</label><input class="p-sekolah" placeholder="Contoh: SMK Negeri 1 Jakarta">'
       + '<div class="row2"><div><label>Mulai (tahun-bulan)</label><input class="p-mulai" type="month"></div>'
       + '<div><label>Selesai (tahun-bulan)</label><input class="p-selesai" type="month"></div></div>';
   } else if (kind === 'pekerjaan') {
-    d.innerHTML = '<h3>Pekerjaan</h3><label>Nama perusahaan</label><input class="k-perusahaan" placeholder="Contoh: Ever Co., Ltd.">'
-      + '<label>Posisi / jenis pekerjaan</label><input class="k-posisi" placeholder="Contoh: Metal press">'
+    d.innerHTML = '<h3>Pekerjaan</h3><label>Nama perusahaan</label><input class="k-perusahaan" placeholder="Contoh: PT Sumber Makmur">'
+      + '<label>Posisi / jenis pekerjaan</label><input class="k-posisi" placeholder="Contoh: Operator produksi">'
       + '<div class="row3"><div><label>Mulai</label><input class="k-mulai" type="month"></div>'
       + '<div><label>Selesai (kosongkan bila masih bekerja)</label><input class="k-selesai" type="month"></div>'
       + '<div><label>Negara tempat kerja</label><select class="k-tempat"><option>Indonesia</option><option>Jepang</option><option>Lainnya</option></select></div></div>';
+  } else if (kind === 'keluarga') {
+    d.innerHTML = '<h3>Anggota Keluarga</h3><label>Nama anggota keluarga</label><input class="m-nama" placeholder="Contoh: Sari Santoso">'
+      + '<div class="row2"><div><label>Hubungan</label><select class="m-hubungan"><option>Ayah</option><option>Ibu</option><option>Suami</option><option>Istri</option><option>Anak</option><option>Kakak</option><option>Adik</option><option>Lainnya</option></select></div>'
+      + '<div><label>Usia (tahun)</label><input class="m-usia" type="number" min="0" max="120" placeholder="35"></div></div>'
+      + '<div class="row2"><div><label>Pekerjaan</label><input class="m-pekerjaan" placeholder="Contoh: Petani"></div>'
+      + '<div><label>Tinggal bersama Anda?</label><select class="m-tinggal"><option>Tinggal bersama</option><option>Tidak tinggal bersama</option></select></div></div>';
   } else {
     d.innerHTML = '<h3>Sertifikat lain</h3><label>Nama sertifikat</label><input class="s-nama" placeholder="Contoh: SIM A Indonesia">'
       + '<div class="row2"><div><label>Tahun lulus</label><input class="s-tahun" type="number" min="1990" max="2100"></div>'
@@ -359,6 +421,7 @@ function addDyn(kind, wrapId, max) {
 $('btn-add-pendidikan').addEventListener('click', function () { addDyn('pendidikan', 'pendidikan-wrap', 4); });
 $('btn-add-pekerjaan').addEventListener('click', function () { addDyn('pekerjaan', 'pekerjaan-wrap', 7); });
 $('btn-add-sertifikat').addEventListener('click', function () { addDyn('sertifikat', 'sertifikat-lain-wrap', 3); });
+$('btn-add-keluarga').addEventListener('click', function () { addDyn('keluarga', 'keluarga-wrap', 4); });
 addDyn('pendidikan', 'pendidikan-wrap', 4);
 addDyn('pekerjaan', 'pekerjaan-wrap', 7);
 
@@ -375,34 +438,87 @@ function kumpulDyn(kind, wrapId, fields) {
   });
   return out;
 }
+function kumpulKeluarga() {
+  var out = [];
+  document.querySelectorAll('#keluarga-wrap .dyn').forEach(function (d) {
+    var nama = d.querySelector('.m-nama').value.trim();
+    if (!nama) return; /* baris tanpa nama = belum diisi, lewati */
+    out.push({
+      nama: nama,
+      hubungan: d.querySelector('.m-hubungan').value,
+      usia: d.querySelector('.m-usia').value.trim(),
+      pekerjaan: d.querySelector('.m-pekerjaan').value.trim(),
+      tinggal_bersama: d.querySelector('.m-tinggal').value
+    });
+  });
+  return out;
+}
 function validasi(n) {
-  function wajib(id, pesan) { if (!val(id)) { alert(pesan); $(id).focus(); return false; } return true; }
-  if (n === 1 && !cabang) { alert('Pilih dulu: Anda tinggal di Jepang atau di Indonesia.'); return false; }
-  if (n === 2) {
+  function wajib(id, pesan) { if (!val(id)) { alert(pesan); var e = $(id); if (e) e.focus(); return false; } return true; }
+  if (n === 1) {
+    if (!cabang) { alert('Pilih dulu: Anda tinggal di Jepang atau di Indonesia.'); return false; }
     if (!wajib('f-nama', 'Nama lengkap wajib diisi.')) return false;
     if (!wajib('f-katakana', 'Nama dalam katakana wajib diisi.')) return false;
     if (!wajib('f-gender', 'Jenis kelamin wajib dipilih.')) return false;
     if (!wajib('f-tanggal_lahir', 'Tanggal lahir wajib diisi.')) return false;
     if (!wajib('f-tempat_lahir', 'Tempat lahir wajib diisi.')) return false;
-    if (!wajib('f-alamat', 'Alamat di Indonesia wajib diisi.')) return false;
+    if (!wajib('f-kewarganegaraan', 'Kewarganegaraan wajib diisi.')) return false;
+  }
+  if (n === 2) {
     if (!wajib('f-wa', 'Nomor WhatsApp wajib diisi.')) return false;
     if (!wajib('f-email', 'E-mail wajib diisi.')) return false;
+    if (cabang === 'indonesia') {
+      if (!wajib('f-alamat', 'Alamat lengkap di Indonesia wajib diisi.')) return false;
+    }
     if (cabang === 'jepang') {
       if (!wajib('f-alamat_jp-alamat', 'Alamat di Jepang wajib diisi untuk yang tinggal di Jepang.')) return false;
       if (!wajib('f-alamat_jp-kode_pos', 'Kode pos Jepang wajib diisi untuk yang tinggal di Jepang.')) return false;
+      if (!wajib('f-telepon_jp', 'Nomor telepon Jepang wajib diisi untuk yang tinggal di Jepang.')) return false;
     }
   }
   if (n === 3) {
     if (!wajib('f-status_pernikahan', 'Status pernikahan wajib dipilih.')) return false;
+    if (!wajib('f-anak_jumlah', 'Jumlah anak wajib diisi (isi 0 bila belum punya anak).')) return false;
+    if (parseInt(val('f-anak_jumlah'), 10) > 0 && !wajib('f-anak_posisi', 'Tulis anak tinggal di mana.')) return false;
+    if (!wajib('f-kerabat_jp_jumlah', 'Jumlah kerabat di Jepang wajib diisi (isi 0 bila tidak ada).')) return false;
     if (!wajib('f-tinggi_cm', 'Tinggi badan wajib diisi.')) return false;
     if (!wajib('f-berat_kg', 'Berat badan wajib diisi.')) return false;
+    if (!wajib('f-agama', 'Agama wajib dipilih.')) return false;
   }
   if (n === 4) {
     if (cabang === 'jepang') {
       if (!wajib('f-status_izin_tinggal', 'Status izin tinggal wajib diisi untuk yang tinggal di Jepang.')) return false;
       if (!wajib('f-izin_tinggal_berlaku_sampai', 'Tanggal berlaku zairyu wajib diisi untuk yang tinggal di Jepang.')) return false;
     }
+    if (exJepang()) {
+      if (!wajib('f-total_tinggal_jp', 'Total lama tinggal di Jepang wajib diisi bila Anda pernah tinggal / magang di Jepang.')) return false;
+      if (!wajib('f-total_tg1', 'Total masa Tokutei Ginou 1 wajib diisi bila Anda pernah tinggal / magang di Jepang (isi "0" bila belum pernah TG1).')) return false;
+    }
     if (!wajib('f-bahasa-jenis', 'Pilih sertifikat bahasa Jepang Anda (atau "Tidak ada").')) return false;
+    var jb = val('f-bahasa-jenis');
+    if ((jb === 'JLPT' || jb === 'JFT-Basic') && !wajib('f-bahasa-level', 'Level bahasa wajib dipilih.')) return false;
+    if (!wajib('f-ssw-bidang', 'Bidang SSW wajib diisi (bidang sertifikat Tokutei Ginou yang Anda miliki).')) return false;
+  }
+  if (n === 5) {
+    var edu = kumpulDyn('pendidikan', 'pendidikan-wrap', [['p-sekolah', 'sekolah'], ['p-mulai', 'mulai'], ['p-selesai', 'selesai']]);
+    if (!edu.length || !edu[0].sekolah) { alert('Riwayat sekolah wajib diisi minimal 1 sekolah.'); return false; }
+  }
+  if (n === 6) {
+    var kerja = kumpulDyn('pekerjaan', 'pekerjaan-wrap', [['k-perusahaan', 'perusahaan'], ['k-posisi', 'posisi'], ['k-mulai', 'mulai'], ['k-selesai', 'selesai'], ['k-tempat', 'tempat']]);
+    if (!kerja.length || !kerja[0].perusahaan) { alert('Riwayat pekerjaan wajib diisi minimal 1 pekerjaan.'); return false; }
+  }
+  if (n === 7) {
+    if (cabang === 'jepang') {
+      if (!wajib('f-pk-perusahaan', 'Nama perusahaan tempat Anda bekerja sekarang wajib diisi untuk yang tinggal di Jepang.')) return false;
+      if (!wajib('f-pk-jenis', 'Jenis pekerjaan sekarang wajib diisi untuk yang tinggal di Jepang.')) return false;
+      if (!wajib('f-pk-gaji_kotor', 'Gaji kotor wajib diisi untuk yang tinggal di Jepang.')) return false;
+      if (!wajib('f-pk-gaji_bersih', 'Gaji bersih wajib diisi untuk yang tinggal di Jepang.')) return false;
+      if (!wajib('f-pk-bonus', 'Info bonus wajib diisi untuk yang tinggal di Jepang (tulis "Tidak ada" bila tidak ada bonus).')) return false;
+      if (val('f-pk-sudah_resign') === 'sudah' && !wajib('f-pk-tanggal_resign', 'Tanggal resign wajib diisi bila Anda sudah resign.')) return false;
+      if (!wajib('f-alasan_pindah', 'Alasan pindah kerja wajib diisi untuk yang tinggal di Jepang.')) return false;
+    }
+    if (!wajib('f-pk-tanggal_mulai', 'Tanggal bisa mulai kerja baru wajib diisi.')) return false;
+    if (!wajib('f-pekerjaan_dicari', 'Pekerjaan yang Anda cari wajib diisi.')) return false;
   }
   if (n === 8 && cabang === 'jepang') {
     var wajibDok = ['d-pas_foto', 'd-zairyu_depan', 'd-zairyu_belakang', 'd-paspor'];
@@ -412,7 +528,7 @@ function validasi(n) {
   }
   return true;
 }
-$('btn-next').addEventListener('click', function () { if (validasi(step)) showStep(Math.min(9, step + 1)); });
+$('btn-next').addEventListener('click', function () { if (validasi(step)) showStep(Math.min(TOTAL_STEP, step + 1)); });
 $('btn-back').addEventListener('click', function () { showStep(Math.max(1, step - 1)); });
 
 function kumpulPayload() {
@@ -425,6 +541,7 @@ function kumpulPayload() {
     alamat_jp: { kode_pos: val('f-alamat_jp-kode_pos'), alamat: val('f-alamat_jp-alamat'), furigana: val('f-alamat_jp-furigana') },
     email: val('f-email'), wa: val('f-wa'), telepon_jp: val('f-telepon_jp'),
     status_pernikahan: val('f-status_pernikahan'),
+    keluarga: kumpulKeluarga(),
     anak_jumlah: val('f-anak_jumlah') === '' ? '' : parseInt(val('f-anak_jumlah'), 10),
     anak_posisi: val('f-anak_posisi'),
     kerabat_jp_jumlah: val('f-kerabat_jp_jumlah') === '' ? '' : parseInt(val('f-kerabat_jp_jumlah'), 10),
@@ -449,6 +566,8 @@ function kumpulPayload() {
       sudah_resign: val('f-pk-sudah_resign') === 'sudah',
       tanggal_resign: val('f-pk-tanggal_resign'), tanggal_mulai: val('f-pk-tanggal_mulai')
     },
+    pekerjaan_dicari: val('f-pekerjaan_dicari'),
+    alasan_pindah: val('f-alasan_pindah'),
     motivasi: val('f-motivasi'),
     dokumen: {}
   };
@@ -463,8 +582,10 @@ function renderRingkasan() {
     baris('WhatsApp', p.wa) + baris('E-mail', p.email) +
     baris('Bahasa Jepang', (p.bahasa.jenis || '') + ' ' + (p.bahasa.level || '')) +
     baris('SSW', p.ssw.bidang) +
+    baris('Pekerjaan dicari', p.pekerjaan_dicari) +
     baris('Sekolah diisi', p.pendidikan.length + ' sekolah') +
-    baris('Pekerjaan diisi', p.pekerjaan.length + ' pekerjaan');
+    baris('Pekerjaan diisi', p.pekerjaan.length + ' pekerjaan') +
+    baris('Susunan keluarga', p.keluarga.length ? p.keluarga.length + ' anggota' : '');
 }
 function buatReceipt() {
   var d = new Date();
@@ -478,7 +599,8 @@ function unggahDokumen(receipt, selesai) {
   var jenis = ['pas_foto', 'zairyu_depan', 'zairyu_belakang', 'paspor', 'sertifikat_bahasa', 'sertifikat_ssw'];
   var hasil = {}, gagal = [];
   var janji = jenis.map(function (j) {
-    var f = $('d-' + j).files[0];
+    var el = $('d-' + j);
+    var f = el && el.files ? el.files[0] : null;
     if (!f) { hasil[j] = null; return Promise.resolve(); }
     var ext = (f.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
     var path = receipt + '/' + j + '.' + ext;
@@ -493,6 +615,9 @@ function unggahDokumen(receipt, selesai) {
   Promise.all(janji).then(function () { selesai(hasil, gagal); });
 }
 $('btn-kirim').addEventListener('click', function () {
+  for (var n = 1; n < TOTAL_STEP; n++) {
+    if (!validasi(n)) { showStep(n); return; }
+  }
   var btn = this; btn.disabled = true; btn.textContent = 'Mengirim…';
   var err = $('err'); err.style.display = 'none';
   var receipt = buatReceipt();

@@ -1,6 +1,6 @@
 /* ============================================================================
-* CV Generator MTGI — modul render format mitra (Increment 1, 12 Des 2026)
-* Mengisi TEMPLATE KANONIS mitra (templates.js, base64) dari payload form web
+* CV Generator MTGI — modul render format resmi (Increment 1, 12 Des 2026)
+* Mengisi TEMPLATE KANONIS format resmi (templates.js, base64) dari payload form web
 * memakai peta sel produksi agent MTGI:
 * - JPC: jpc-format-fill/build.py (bedah XML; HIST_GROUPS/QUAL_GROUPS)
 * - Jinzainesia: rirekisho/render_cv_jinzainesia.py + cv_baku.py (frasa baku)
@@ -136,7 +136,9 @@ rows.sort(function (a, c) { return ((a.y || 9999) * 100 + (a.m || 0)) - ((c.y ||
 return rows;
 }
 function susunKibou(p) {
-var kibou = '国籍：インドネシア';
+var kibou = '';
+if (bersih(p.pekerjaan_dicari)) kibou += '希望職種：' + bersih(p.pekerjaan_dicari) + '。';
+kibou += '国籍：インドネシア';
 if (p.cabang === 'indonesia') kibou += '／現在インドネシア在住（インドネシアから応募）';
 else {
 kibou += '／現在日本在住';
@@ -146,6 +148,7 @@ var t = String(p.izin_tinggal_berlaku_sampai).split('-');
 if (t.length === 3) kibou += '／在留期間：' + t[0] + '年' + (+t[1]) + '月' + (+t[2]) + '日まで';
 }
 }
+if (bersih(p.alasan_pindah)) kibou += '。転職理由：' + bersih(p.alasan_pindah);
 return kibou;
 }
 function susunMotivasi(p) {
@@ -246,7 +249,7 @@ sheets.push({ name: sm[1], path: target});
 for (var i = 0; i < sheets.length; i++) if (sheets[i].name === wantName) return sheets[i];
 return sheets[0];
 }
-async function fillTemplate(key, editsBySheet) {
+async function fillTemplate(key, editsBySheet, photoSpec) {
 var JSZipCtor = (typeof JSZip!== 'undefined')? JSZip: global.JSZip;
 var zip = await JSZipCtor.loadAsync(b64ToBytes(global.CV_TEMPLATES[key]));
 var names = Object.keys(editsBySheet);
@@ -256,13 +259,120 @@ var xml = await zip.file(sh.path).async('string');
 xml = setCells(xml, editsBySheet[names[i]]);
 zip.file(sh.path, xml);
 }
+if (photoSpec && photoSpec.photo && photoSpec.photo.data) {
+try { await embedPhoto(zip, photoSpec.sheet, photoSpec.kind, photoSpec.photo); } catch (e) { /* foto gagal semat: berkas tetap valid tanpa foto */ }
+}
 return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+/* ---------------- semat foto (peta produksi agent) ----------------
+* JPC: jpc-format-fill/build.py PIC_ANCHOR (twoCell G3..I15, media image jpg)
+* Jinzainesia: render_cv_jinzainesia.py — oneCell H3, 140x248 px
+* IPPS: berkas produksi (ABUNDA) — oneCell F2 offset produksi, ext 30x40mm
+* MHLW: bingkai 写真をはる位置 templat resmi (twoCell I3..J9) */
+function picXml(id, name, rid, cx, cy) {
+return '<xdr:nvPicPr><xdr:cNvPr id="' + id + '" name="' + name + '"/>'
++ '<xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>'
++ '<xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="' + rid + '"/>'
++ '<a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
++ '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm>'
++ '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>';
+}
+var PHOTO_ANCHORS = {
+JPC: function (rid, id) {
+return '<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>6</xdr:col>'
++ '<xdr:colOff>504825</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>9524</xdr:rowOff></xdr:from>'
++ '<xdr:to><xdr:col>8</xdr:col><xdr:colOff>419101</xdr:colOff><xdr:row>14</xdr:row>'
++ '<xdr:rowOff>143624</xdr:rowOff></xdr:to><xdr:pic>' + picXml(id, '写真', rid, 1190626, 1620000)
++ '</xdr:pic><xdr:clientData/></xdr:twoCellAnchor>';
+},
+Jinzainesia: function (rid, id) {
+return '<xdr:oneCellAnchor><xdr:from><xdr:col>7</xdr:col><xdr:colOff>0</xdr:colOff>'
++ '<xdr:row>2</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>'
++ '<xdr:ext cx="1333500" cy="2362200"/>'
++ '<xdr:pic>' + picXml(id, '写真', rid, 1333500, 2362200) + '</xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+},
+IPPS: function (rid, id) {
+return '<xdr:oneCellAnchor><xdr:from><xdr:col>5</xdr:col><xdr:colOff>228600</xdr:colOff>'
++ '<xdr:row>1</xdr:row><xdr:rowOff>114480</xdr:rowOff></xdr:from>'
++ '<xdr:ext cx="1123560" cy="1466640"/>'
++ '<xdr:pic>' + picXml(id, '証明写真', rid, 1123560, 1466640) + '</xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+},
+MHLW: function (rid, id) {
+return '<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>8</xdr:col>'
++ '<xdr:colOff>144000</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>72000</xdr:rowOff></xdr:from>'
++ '<xdr:to><xdr:col>9</xdr:col><xdr:colOff>1019880</xdr:colOff><xdr:row>8</xdr:row>'
++ '<xdr:rowOff>136800</xdr:rowOff></xdr:to><xdr:pic>' + picXml(id, '写真', rid, 1195920, 1538280)
++ '</xdr:pic><xdr:clientData/></xdr:twoCellAnchor>';
+}
+};
+function resolveRel(baseDir, target) {
+if (target.charAt(0) === '/') return target.slice(1);
+var parts = (baseDir + '/' + target).split('/'), out = [];
+parts.forEach(function (seg) {
+if (seg === '..') out.pop();
+else if (seg && seg!== '.') out.push(seg);
+});
+return out.join('/');
+}
+async function embedPhoto(zip, sheetName, kind, photo) {
+var sh = await sheetPath(zip, sheetName);
+var sheetDir = sh.path.substring(0, sh.path.lastIndexOf('/'));
+var sheetFile = sh.path.substring(sh.path.lastIndexOf('/') + 1);
+var relsFile = zip.file(sheetDir + '/_rels/' + sheetFile + '.rels');
+if (!relsFile) return false;
+var relsXml = await relsFile.async('string');
+var drawingTarget = null, dm;
+var relTags = relsXml.match(/<Relationship[^>]*>/g) || [];
+for (var i = 0; i < relTags.length; i++) {
+if (/Type="[^"]*\/drawing"/.test(relTags[i])) {
+dm = /Target="([^"]+)"/.exec(relTags[i]);
+if (dm) drawingTarget = dm[1];
+}
+}
+if (!drawingTarget) return false;
+var drawingPath = resolveRel(sheetDir, drawingTarget);
+var drawingFile = zip.file(drawingPath);
+if (!drawingFile) return false;
+var drawingXml = await drawingFile.async('string');
+var mediaName = 'cvphoto.' + photo.ext, n = 1;
+while (zip.file('xl/media/' + mediaName)) { n++; mediaName = 'cvphoto' + n + '.' + photo.ext; }
+zip.file('xl/media/' + mediaName, photo.data);
+var dDir = drawingPath.substring(0, drawingPath.lastIndexOf('/'));
+var dFile = drawingPath.substring(drawingPath.lastIndexOf('/') + 1);
+var dRelsPath = dDir + '/_rels/' + dFile + '.rels';
+var dRelsFile = zip.file(dRelsPath), newRid;
+if (dRelsFile) {
+var dRels = await dRelsFile.async('string');
+var maxId = 0, im, idRe = /Id="rId(\d+)"/g;
+while ((im = idRe.exec(dRels))) maxId = Math.max(maxId, parseInt(im[1], 10));
+newRid = 'rId' + (maxId + 1);
+dRels = dRels.replace('</Relationships>', '<Relationship Id="' + newRid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + mediaName + '"/></Relationships>');
+zip.file(dRelsPath, dRels);
+} else {
+newRid = 'rId1';
+zip.file(dRelsPath, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + mediaName + '"/></Relationships>');
+}
+var ctFile = zip.file('[Content_Types].xml');
+if (ctFile) {
+var ct = await ctFile.async('string');
+if (ct.indexOf('Extension="' + photo.ext + '"') < 0 && !(photo.ext === 'jpg' && ct.indexOf('Extension="jpeg"') >= 0)) {
+ct = ct.replace('</Types>', '<Default Extension="' + photo.ext + '" ContentType="image/' + (photo.ext === 'png'? 'png': 'jpeg') + '"/></Types>');
+zip.file('[Content_Types].xml', ct);
+}
+}
+var maxC = 1, cm, cRe = /<xdr:cNvPr id="(\d+)"/g;
+while ((cm = cRe.exec(drawingXml))) maxC = Math.max(maxC, parseInt(cm[1], 10));
+var anchor = PHOTO_ANCHORS[kind](newRid, maxC + 5);
+drawingXml = drawingXml.replace('</xdr:wsDr>', anchor + '</xdr:wsDr>');
+zip.file(drawingPath, drawingXml);
+return true;
 }
 
 /* ---------------- JPC ---------------- */
 var JPC_HIST = []; for (var gi = 0; gi < 16; gi++) JPC_HIST.push(38 + 3 * gi);
 var JPC_QUAL = [25, 28, 31, 34, 37, 40];
-async function renderJPC(p) {
+async function renderJPC(p, opts) {
 var now = new Date();
 var map = {};
 map['E3'] = '　' + now.getFullYear() + '年　' + (now.getMonth() + 1) + '月　' + now.getDate() + '日現在';
@@ -302,11 +412,11 @@ var mot = susunMotivasi(p);
 if (mot) map['L47'] = mot;
 map['L71'] = susunKibou(p);
 var sheets = {}; sheets['履歴書'] = map;
-return fillTemplate('JPC', sheets);
+return fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null);
 }
 
 /* ---------------- Jinzainesia ---------------- */
-async function renderJinzainesia(p) {
+async function renderJinzainesia(p, opts) {
 var now = new Date();
 var map = {};
 map['B3'] = ((bersih(p.katakana) + '\n' + bersih(p.nama))).trim();
@@ -369,14 +479,25 @@ map['D42'] = sm.ada? ('有（分野：' + bersih(sm.bidang || '専門級') + '�
 var simLain = (p.sertifikat_lain || []).filter(function (c) { return /sim/i.test(c.nama || '');});
 map['I42'] = simLain.length? '有（' + bersih(simLain[0].nama) + '）': '';
 map['I46'] = p.merokok === 'Ya'? '有': (p.merokok === 'Tidak'? '無': '');
+/* Susunan keluarga — tabel baris 34..35 (peta render_cv_jinzainesia.py):
+* A=nama, E=hubungan, G=usia+歳, H=pekerjaan (+同居/別居 bila diisi) */
+for (var fr = 34; fr <= 35; fr++) { map['A' + fr] = ''; map['E' + fr] = ''; map['H' + fr] = '';}
+(p.keluarga || []).slice(0, 2).forEach(function (k, i) {
+var r = 34 + i;
+map['A' + r] = bersih(k.nama);
+map['E' + r] = bersih(k.hubungan);
+if (bersih(k.usia)) map['G' + r] = bersih(k.usia) + '歳';
+var pk = bersih(k.pekerjaan), tg = bersih(k.tinggal_bersama);
+map['H' + r] = pk + (tg? ((pk? '': '') + '（' + ((tg === 'Tinggal bersama' || tg === 'Ya')? '同居': '別居') + '）'): '');
+});
 var mot2 = susunMotivasi(p);
 if (mot2) map['A48'] = mot2;
 var sheets = {}; sheets['Sheet1'] = map;
-return fillTemplate('JINZAINESIA', sheets);
+return fillTemplate('JINZAINESIA', sheets, (opts && opts.photo)? { sheet: 'Sheet1', kind: 'Jinzainesia', photo: opts.photo}: null);
 }
 
 /* ---------------- IPPS ---------------- */
-async function renderIPPS(p) {
+async function renderIPPS(p, opts) {
 var now = new Date();
 var map = {};
 map['E2'] = now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日現在';
@@ -443,7 +564,7 @@ if (b.level) qa['A5'] = '4，日本語会話能力：　N5、　N4、　N3、　
 if (bersih(p.total_tg1)) qa['A6'] = '5，特定技能1号残年数：' + sisaTG1(p.total_tg1);
 if (bersih(pk.tanggal_mulai)) qa['A7'] = '6，転職希望日：　即時、　三ヶ月以内、　半年以内 → ' + kigouMulai(pk.tanggal_mulai);
 if (Object.keys(qa).length) sheets['以下の問題を回答してください。'] = qa;
-return fillTemplate('IPPS', sheets);
+return fillTemplate('IPPS', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'IPPS', photo: opts.photo}: null);
 }
 function sisaTG1(total) {
 var m = String(total).match(/(\d+)\s*(?:年|tahun)(?:\s*(\d+)\s*(?:ヶ月|bulan))?/);
@@ -465,7 +586,7 @@ return '半年以内';
 var MHLW_HIST_KIRI = [26, 28, 30, 32, 34, 35, 37, 39, 40, 42, 44, 46, 47, 48, 49];
 var MHLW_HIST_KANAN = [4, 6, 8, 10, 12, 14];
 var MHLW_QUAL = [18, 21, 22, 25, 27, 29];
-async function renderMHLW(p) {
+async function renderMHLW(p, opts) {
 var now = new Date();
 var map = {};
 map['E3'] = now.getFullYear() + '年 ' + (now.getMonth() + 1) + '月 ' + now.getDate() + '日現在';
@@ -503,7 +624,7 @@ var mot = susunMotivasi(p);
 if (mot) map['M33'] = mot;
 map['M46'] = susunKibou(p);
 var sheets = {}; sheets['履歴書様式例（厚労省作成）'] = map;
-return fillTemplate('MHLW', sheets);
+return fillTemplate('MHLW', sheets, (opts && opts.photo)? { sheet: '履歴書様式例（厚労省作成）', kind: 'MHLW', photo: opts.photo}: null);
 }
 
 /* ---------------- Paket Isian Tokuty (teks 9 langkah) ---------------- */
