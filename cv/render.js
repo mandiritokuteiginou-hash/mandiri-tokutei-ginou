@@ -57,6 +57,8 @@ var lines = [];
 (entries || []).forEach(function (e) {
 var name = bersih(e.sekolah);
 if (!name) return;
+var jur = bersih(e.jurusan);
+if (jur) name += '（' + jur + '）';
 var mi = parseYM(e.mulai), si = parseYM(e.selesai);
 if (mi && si) { lines.push({ ym: mi, text: name + '　入学'}); lines.push({ ym: si, text: name + '　卒業'});}
 else if (si) lines.push({ ym: si, text: name + '　卒業'});
@@ -433,12 +435,12 @@ map['G8'] = p.status_pernikahan === 'Menikah'? '有': (p.status_pernikahan? '無
 if (bersih(p.tempat_lahir)) map['C10'] = bersih(p.tempat_lahir);
 if (bersih(p.agama)) map['G10'] = agamaJP(p.agama);
 var b = p.bahasa || {};
-map['C11'] = (b.jenis && b.jenis!== 'Tidak ada')? 'インドネシア語、日本語': 'インドネシア語';
+map['C11'] = (['JLPT', 'JFT-Basic', 'JPT'].indexOf(b.jenis) >= 0)? 'インドネシア語、日本語': 'インドネシア語';
 map['G11'] = 'インドネシア';
 for (var r = 15; r <= 17; r++) { map['A' + r] = ''; map['G' + r] = ''; map['I' + r] = '';}
 (p.pendidikan || []).slice(0, 3).forEach(function (e, i) {
 var r = 15 + i;
-map['A' + r] = bersih(e.sekolah);
+map['A' + r] = bersih(e.sekolah) + (bersih(e.jurusan)? '（' + bersih(e.jurusan) + '）': '');
 if (e.mulai) map['G' + r] = fmtYM(e.mulai);
 if (e.selesai) map['I' + r] = fmtYM(e.selesai);
 });
@@ -635,6 +637,7 @@ L.push('PAKET ISIAN FORM TOKUTY — ' + v(p.nama));
 L.push('Nomor tanda terima web MTGI: ' + (receipt || '—'));
 L.push('');
 L.push('LANGKAH 1 — Jenis pendaftaran: ' + (p.cabang === 'jepang'? 'Di Jepang （国内）': 'Di luar Jepang （国外）'));
+L.push('Jalur: ' + (p.jalur === 'gijinkoku'? 'Gijinkoku': (p.jalur === 'persiapan'? 'Belum tahu / Persiapan': 'Tokutei Ginou')));
 L.push('');
 L.push('LANGKAH 2 — Data diri');
 L.push('Nama lengkap: ' + v(p.nama));
@@ -671,13 +674,13 @@ L.push('Total masa TG1: ' + v(p.total_tg1));
 var b = p.bahasa || {};
 L.push('Bahasa Jepang: ' + v(b.jenis) + ' ' + v(b.level) + (b.skor? ' (skor ' + b.skor + ')': ''));
 L.push('Bahasa lain: ' + v(p.bahasa_lain));
-L.push('SSW: ' + v(p.ssw && p.ssw.bidang));
+L.push('SSW: ' + ((p.ssw && p.ssw.belum_punya)? 'Belum punya (persiapan)': v(p.ssw && p.ssw.bidang)));
 L.push('Senmonkyuu: ' + ((p.senmonkyuu && p.senmonkyuu.ada)? v(p.senmonkyuu.bidang): 'Tidak punya'));
 L.push('Sertifikat lain: ' + ((p.sertifikat_lain || []).map(function (c) { return c.nama;}).filter(Boolean).join(', ') || '—'));
 L.push('');
 L.push('LANGKAH 5 — Riwayat sekolah (maks 2 di form)');
 (p.pendidikan || []).slice(-2).forEach(function (e, i) {
-L.push((i + 1) + '. ' + v(e.sekolah) + ' — ' + v(e.mulai) + ' s.d. ' + v(e.selesai));
+L.push((i + 1) + '. ' + v(e.sekolah) + (e.jurusan? ' — Jurusan: ' + v(e.jurusan): '') + ' — ' + v(e.mulai) + ' s.d. ' + v(e.selesai));
 });
 L.push('');
 L.push('LANGKAH 6 — Riwayat kerja');
