@@ -74,6 +74,13 @@
         <button class="btn btn-gold" data-render="Jinzainesia">⬇ Jinzainesia</button>
         <button class="btn btn-gold" data-render="MHLW">⬇ MHLW</button>
       </div>
+      <h3>Render CV Format Resmi (PDF)</h3>
+      <div class="rowbtns">
+        <button class="btn" data-render-pdf="IPPS">⬇ IPPS PDF</button>
+        <button class="btn" data-render-pdf="JPC">⬇ JPC PDF</button>
+        <button class="btn" data-render-pdf="Jinzainesia">⬇ Jinzainesia PDF</button>
+        <button class="btn" data-render-pdf="MHLW">⬇ MHLW PDF</button>
+      </div>
       <p class="mut" id="render-status"></p>
       <h3>Paket Isian Tokuty (teks siap salin ke form web Tokuty)</h3>
       <div class="rowbtns">
@@ -91,8 +98,11 @@
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="templates.js"></script>
 <script src="render.js"></script>
+<script src="pdf.js"></script>
 <script>
 var SUPABASE_CFG = { url: 'https://wqasnzrshrxgrfeaxtom.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndxYXNuenJzaHJ4Z3JmZWF4dG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NDQyMDYsImV4cCI6MjExMDMyMDIwNn0.bwxB0EosuETkOncXV26Lh4JpeN_frUPtJBmnURqSdq4' };
 var $ = function (id) { return document.getElementById(id); };
@@ -144,7 +154,8 @@ function lihatDetail(id) {
         baris('Bahasa', ((p.bahasa || {}).jenis || '') + ' ' + ((p.bahasa || {}).level || '')) +
         baris('SSW', (p.ssw || {}).bidang) +
         baris('Sekolah', (p.pendidikan || []).length + ' entri') +
-        baris('Pekerjaan', (p.pekerjaan || []).length + ' entri');
+        baris('Pekerjaan', (p.pekerjaan || []).length + ' entri') +
+        baris('Susunan keluarga', (p.keluarga || []).length + ' anggota');
       var dok = p.dokumen || {};
       $('detail-dokumen').innerHTML = Object.keys(dok).map(function (k) {
         return '<div><b>' + esc(k) + ':</b> ' + (dok[k] ? esc(dok[k]) : '<span class="mut">tidak ada</span>') + '</div>';
@@ -155,19 +166,81 @@ function lihatDetail(id) {
     })
     .catch(function (e) { alert('Gagal memuat detail: ' + e.message); });
 }
+function namaBerkas(fmt, ext) {
+  return (current.payload.nama || 'CV').replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '_') + '_履歴書（' + fmt + '用）.' + ext;
+}
+function unduhBlob(blob, nama) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+}
+/* Ambil pas foto dari bucket cv-documents lalu siapkan untuk disematkan:
+* dipotong tengah ke rasio potret 3:4 (441x600, pola crop produksi JPC) dan
+* dikodekan ulang sebagai JPEG. PDF pas foto tidak bisa disematkan. */
+function siapkanFoto(blob) {
+  if (!blob || /pdf/i.test(blob.type || '')) return Promise.resolve(null);
+  return createImageBitmap(blob).then(function (bmp) {
+    var W = 441, H = 600;
+    var canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var ratio = W / H, srcR = bmp.width / bmp.height, sw, sh, sx, sy;
+    if (srcR > ratio) { sh = bmp.height; sw = sh * ratio; sx = (bmp.width - sw) / 2; sy = 0; }
+    else { sw = bmp.width; sh = sw / ratio; sx = 0; sy = (bmp.height - sh) / 2; }
+    ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, W, H);
+    return new Promise(function (res) {
+      canvas.toBlob(function (b) {
+        if (!b) return res(null);
+        b.arrayBuffer().then(function (ab) { res({ data: new Uint8Array(ab), ext: 'jpg' }); });
+      }, 'image/jpeg', 0.9);
+    });
+  }).catch(function () {
+    if (/jpe?g/i.test(blob.type || '')) return blob.arrayBuffer().then(function (ab) { return { data: new Uint8Array(ab), ext: 'jpg' }; });
+    if (/png/i.test(blob.type || '')) return blob.arrayBuffer().then(function (ab) { return { data: new Uint8Array(ab), ext: 'png' }; });
+    return null;
+  });
+}
+function ambilFoto() {
+  var p = current && current.payload;
+  var path = p && p.dokumen && p.dokumen.pas_foto;
+  if (!path) return Promise.resolve(null);
+  var url = SUPABASE_CFG.url + '/storage/v1/object/cv-documents/' + String(path).split('/').map(encodeURIComponent).join('/');
+  return fetch(url, { headers: headers() })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+    .then(siapkanFoto)
+    .catch(function (e) {
+      $('render-status').textContent = 'Pas foto tidak terbaca (' + e.message + ') — render dilanjutkan tanpa foto.';
+      return null;
+    });
+}
+var RENDER_FN = { 'IPPS': CVRender.renderIPPS, 'JPC': CVRender.renderJPC, 'Jinzainesia': CVRender.renderJinzainesia, 'MHLW': CVRender.renderMHLW };
 document.querySelectorAll('[data-render]').forEach(function (b) {
   b.addEventListener('click', function () {
     if (!current) return;
     var fmt = b.getAttribute('data-render');
     $('render-status').textContent = 'Menyiapkan ' + fmt + '…';
-    var fn = { 'IPPS': CVRender.renderIPPS, 'JPC': CVRender.renderJPC, 'Jinzainesia': CVRender.renderJinzainesia, 'MHLW': CVRender.renderMHLW }[fmt];
-    fn(current.payload).then(function (blob) {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = (current.payload.nama || 'CV').replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '_') + '_履歴書（' + fmt + '用）.xlsx';
-      document.body.appendChild(a); a.click(); a.remove();
-      $('render-status').textContent = 'Berkas ' + fmt + ' terunduh.';
+    ambilFoto().then(function (foto) {
+      return RENDER_FN[fmt](current.payload, { photo: foto });
+    }).then(function (blob) {
+      unduhBlob(blob, namaBerkas(fmt, 'xlsx'));
+      $('render-status').textContent = 'Berkas ' + fmt + ' (XLSX) terunduh.';
     }).catch(function (e) { $('render-status').textContent = 'Render ' + fmt + ' gagal: ' + e.message; });
+  });
+});
+document.querySelectorAll('[data-render-pdf]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    if (!current) return;
+    var fmt = b.getAttribute('data-render-pdf');
+    $('render-status').textContent = 'Menyiapkan PDF ' + fmt + '… (perlu beberapa detik)';
+    ambilFoto().then(function (foto) {
+      return RENDER_FN[fmt](current.payload, { photo: foto });
+    }).then(function (xlsxBlob) {
+      return CVPdf.toPdf(xlsxBlob, fmt);
+    }).then(function (pdfBlob) {
+      unduhBlob(pdfBlob, namaBerkas(fmt, 'pdf'));
+      $('render-status').textContent = 'Berkas ' + fmt + ' (PDF) terunduh.';
+    }).catch(function (e) { $('render-status').textContent = 'Render PDF ' + fmt + ' gagal: ' + e.message; });
   });
 });
 $('btn-tokuty').addEventListener('click', function () {
