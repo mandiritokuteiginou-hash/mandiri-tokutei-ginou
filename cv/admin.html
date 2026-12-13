@@ -102,8 +102,6 @@
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="templates.js"></script>
 <script src="render.js"></script>
 <script src="pdf.js"></script>
@@ -250,10 +248,9 @@ document.querySelectorAll('[data-render-pdf]').forEach(function (b) {
     ambilFoto().then(function (foto) {
       return RENDER_FN[fmt](current.payload, { photo: foto });
     }).then(function (xlsxBlob) {
-      return CVPdf.toPdf(xlsxBlob, fmt);
-    }).then(function (pdfBlob) {
-      unduhBlob(pdfBlob, namaBerkas(fmt, 'pdf'));
-      $('render-status').textContent = 'Berkas ' + fmt + ' (PDF) terunduh.';
+      return CVPdf.printPdf(xlsxBlob, fmt);
+    }).then(function () {
+      $('render-status').textContent = 'Dialog cetak ' + fmt + ' terbuka — pilih "Simpan sebagai PDF" (nama berkas: ' + namaBerkas(fmt, 'pdf') + '). PDF hasil cetak berlapisan teks (bisa dipilih & dicari).';
     }).catch(function (e) { $('render-status').textContent = 'Render PDF ' + fmt + ' gagal: ' + e.message; });
   });
 });
