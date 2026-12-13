@@ -1,12 +1,14 @@
 /* ============================================================================
-* CV Generator MTGI — render PDF sisi klien (Increment 2, 12 Des 2026)
+* CV Generator MTGI — render PDF sisi klien (Increment 2, 12 Des 2026;
+* direvisi 13 Des 2026: raster diganti CETAK DOM berlapisan teks)
 * Mengubah XLSX hasil render (render.js) menjadi PDF A4 di browser admin:
 * sheet XML digambar ulang sebagai HTML (nilai, gabung sel, batas, warna,
-* huruf, gambar & bingkai dari drawing), lalu tiap halaman A4 diraster
-* html2canvas -> jsPDF.
-* Batas jujur: teks PDF berupa gambar raster (bukan lapisan teks vektor),
-* huruf mengikuti font perangkat admin, bentuk vektor templat digambar
-* sebagai kotak berteks. Tata letak mengikuti pageSetup templat:
+* huruf, gambar & bingkai dari drawing), lalu halaman dicetak browser ke
+* PDF (print DOM) sehingga teks asli terseleksi & bisa dicari — bukan lagi
+* raster html2canvas seperti versi 12 Des.
+* Batas jujur: panduan fonetik (rPh/furigana pada label templat) tidak
+* digambar ulang, huruf mengikuti font perangkat admin, bentuk vektor
+* templat digambar sebagai kotak berteks. Tata letak mengikuti pageSetup templat:
 * - JPC: A4 potret, jeda kolom manual templat -> 2 halaman, skala pas halaman
 * - MHLW: A4 potret, jeda kolom manual templat -> 2 halaman, skala pas halaman
 * - IPPS: A4 lanskap, hanya tab 履歴書, pas 1 halaman
@@ -48,8 +50,12 @@ function parseShared(xml) {
   if (!xml) return [];
   var out = [], m, re = /<si>([\s\S]*?)<\/si>/g;
   while ((m = re.exec(xml))) {
+    /* Buang blok <rPh> (panduan fonetik/furigana templat): teks di dalamnya
+    * BUKAN isi sel. Tanpa ini, bacaan furigana bocor menempel ke label —
+    * mis. "現住所ゲンジュウショ" dan "履歴書クツレキシ" pada PDF lama (audit 13 Des). */
+    var si = m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, '');
     var parts = [], tm, tre = /<t[^>]*>([\s\S]*?)<\/t>/g;
-    while ((tm = tre.exec(m[1]))) parts.push(unesc(tm[1]));
+    while ((tm = tre.exec(si))) parts.push(unesc(tm[1]));
     out.push(parts.join(''));
   }
   return out;
@@ -207,7 +213,7 @@ function parseSheet(xml, shared) {
       var pos = parseRef(ca.r);
       var val = null;
       if (ca.t === 's') { var vm = /<v>([\s\S]*?)<\/v>/.exec(cx); if (vm) val = shared[parseInt(vm[1], 10)] || ''; }
-      else if (ca.t === 'inlineStr') { var parts = [], tm, tre = /<t[^>]*>([\s\S]*?)<\/t>/g; while ((tm = tre.exec(cx))) parts.push(unesc(tm[1])); val = parts.join(''); }
+      else if (ca.t === 'inlineStr') { var cxT = cx.replace(/<rPh[\s\S]*?<\/rPh>/g, ''); var parts = [], tm, tre = /<t[^>]*>([\s\S]*?)<\/t>/g; while ((tm = tre.exec(cxT))) parts.push(unesc(tm[1])); val = parts.join(''); }
       else { var vm2 = /<v>([\s\S]*?)<\/v>/.exec(cx); if (vm2) { var raw = unesc(vm2[1]); val = /^-?\d+(\.\d+)?$/.test(raw) ? parseFloat(raw) : raw; } }
       model.cells[pos.r + ',' + pos.c] = { v: val, s: ca.s !== undefined ? parseInt(ca.s, 10) : null, t: ca.t || '' };
       if (val !== null && val !== '') {
@@ -365,6 +371,24 @@ function buildPages(model, styles, drawings, cfg) {
   });
   var mergeSpan = {};
   model.merges.forEach(function (mgc) { if (mgc.r2 > mgc.r1) mergeSpan[mgc.r1 + ',' + mgc.c1] = true; });
+  var mergeSpanW = {};
+  model.merges.forEach(function (mgc) {
+    var wsum = 0, cc2;
+    for (cc2 = mgc.c1; cc2 <= mgc.c2; cc2++) wsum += colPx(model, cc2);
+    mergeSpanW[mgc.r1 + ',' + mgc.c1] = wsum;
+  });
+  /* Perkiraan baris visual: baris eksplisit (\n) + lipatan kata (wrap) untuk sel
+  * wrapText — teks satu baris panjang di kolom sempit (mis. rincian pekerjaan
+  * Jinzainesia) meluber ke baris bawah pada PDF lama karena tak terhitung. */
+  function estLines(text, fontPx, availW) {
+    var total = 0;
+    String(text).split('\n').forEach(function (ln) {
+      var w = 0, i;
+      for (i = 0; i < ln.length; i++) w += (ln.charCodeAt(i) > 0x2E7F ? fontPx : fontPx * 0.52);
+      total += Math.max(1, Math.ceil(w / Math.max(availW - 4, 24)));
+    });
+    return total;
+  }
   for (ri = model.minR; ri <= model.maxR; ri++) {
     var rowDef = model.rows[ri];
     if ((rowDef && rowDef.h) || (rowDef && rowDef.hidden)) continue;
@@ -374,12 +398,17 @@ function buildPages(model, styles, drawings, cfg) {
       if (mergeSpan[list[li].key]) continue; /* sel gabung vertikal tidak memicu auto-fit */
       var v0 = fmtValue(cell0, styles);
       if (!v0) continue;
-      var lines = String(v0).split('\n').length;
       var xf0 = styles.xfs[cell0.s || 0] || {};
-      if (lines < 2 && !(xf0.align && xf0.align.wrapText)) continue;
-      if (lines < 2) continue;
       var f0 = styles.fonts[xf0.fontId || 0] || { sz: 11 };
-      var need = lines * (f0.sz * 96 / 72) * 1.15 + 2;
+      var fontPx = f0.sz * 96 / 72;
+      var lines = String(v0).split('\n').length;
+      if (xf0.align && xf0.align.wrapText) {
+        var cIdx = parseInt(list[li].key.split(',')[1], 10);
+        var cellW = mergeSpanW[list[li].key] || colPx(model, cIdx);
+        lines = Math.max(lines, estLines(v0, fontPx, cellW));
+      }
+      if (lines < 2) continue;
+      var need = lines * fontPx * 1.18 + 3;
       if (need > rowPxArr[ri]) rowPxArr[ri] = need;
     }
   }
@@ -410,6 +439,14 @@ function buildPages(model, styles, drawings, cfg) {
         accH += rh;
       }
       rowRanges.push({ r1: cur, r2: model.maxR, s: s2 });
+      /* Spesifikasi format (Jinzainesia) = tepat 1 halaman: bila tinggi alami
+      * (sesudah auto-fit baris) meluber ke halaman 2, kecilkan skala sampai
+      * muat satu halaman — meniru fitToPage templat — selama skala masih
+      * terbaca (>= 0.3); di bawah itu biarkan mengalir apa adanya. */
+      if (rowRanges.length > 1) {
+        var sFit = Math.min(s2, contentH / totalH);
+        if (sFit >= 0.3 && sFit < s2) rowRanges = [{ r1: model.minR, r2: model.maxR, s: sFit }];
+      }
     }
     rowRanges.forEach(function (rr) {
       var s = rr.s;
@@ -459,13 +496,25 @@ function buildPages(model, styles, drawings, cfg) {
   return { pages: pages, page: page };
 }
 
-/* ---------------- API ---------------- */
-async function toPdf(xlsxBlob, formatKey) {
+/* ---------------- API ----------------
+* PDF kini dibuat lewat CETAK DOM (perbaikan 13 Des 2026, menggantikan raster
+* html2canvas->jsPDF): halaman HTML yang sama dicetak browser ke PDF sehingga
+* teks asli terseleksi & bisa dicari. Jalur: buildPrint() menyusun dokumen
+* cetak; printPdf() membukanya di iframe tersembunyi lalu memanggil print() —
+* admin memilih "Simpan sebagai PDF" pada dialog cetak browser.
+* Batas jujur: panduan fonetik (rPh/furigana label templat) tidak digambar
+* ulang; huruf mengikuti font perangkat pengguna, sama seperti sebelumnya. */
+var PRINT_CSS = function (orient) {
+  return '@page { size: A4 ' + orient + '; margin: 0; }'
+    + 'html, body { margin: 0; padding: 0; background: #fff; }'
+    + '* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }'
+    + '.cvpdf-page { page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; }'
+    + '.cvpdf-page:last-child { page-break-after: auto; break-after: auto; }';
+};
+async function buildPrint(xlsxBlob, formatKey) {
   var cfg = CFG[formatKey];
   if (!cfg) throw new Error('Format tidak dikenal: ' + formatKey);
   if (typeof JSZip === 'undefined') throw new Error('JSZip belum dimuat');
-  if (typeof html2canvas === 'undefined') throw new Error('html2canvas belum dimuat');
-  if (!global.jspdf || !global.jspdf.jsPDF) throw new Error('jsPDF belum dimuat');
   var zip = await JSZip.loadAsync(xlsxBlob);
   var shared = [];
   var ssF = zip.file('xl/sharedStrings.xml');
@@ -482,33 +531,43 @@ async function toPdf(xlsxBlob, formatKey) {
   var drawings = await parseDrawings(zip, entry.path, model);
   var built = buildPages(model, styles, drawings, cfg);
   if (!built.pages.length) throw new Error('Tidak ada halaman yang bisa digambar');
-  var stage = document.createElement('div');
-  stage.id = 'cvpdf-stage';
-  stage.style.cssText = 'position:fixed;left:-12000px;top:0;background:#fff;z-index:-1;';
-  document.body.appendChild(stage);
+  return {
+    format: formatKey,
+    orient: cfg.orient,
+    page: built.page,
+    pagesHtml: built.pages.join(''),
+    pageCount: built.pages.length,
+    css: PRINT_CSS(cfg.orient),
+    drawings: drawings
+  };
+}
+async function printPdf(xlsxBlob, formatKey) {
+  var pr = await buildPrint(xlsxBlob, formatKey);
+  var iframe = document.createElement('iframe');
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;';
+  document.body.appendChild(iframe);
+  var doc = iframe.contentDocument;
+  doc.open();
+  doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + pr.css + '</style></head><body>' + pr.pagesHtml + '</body></html>');
+  doc.close();
   try {
-    var JsPDF = global.jspdf.jsPDF;
-    var doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: cfg.orient, compress: true });
-    for (var i = 0; i < built.pages.length; i++) {
-      stage.innerHTML = built.pages[i];
-      var el = stage.firstChild;
-      /* tunggu semua gambar (pas foto & logo) selesai dimuat sebelum raster */
-      var imgs = el.querySelectorAll('img');
-      await Promise.all(Array.prototype.map.call(imgs, function (im) {
-        if (im.complete && im.naturalWidth > 0) return Promise.resolve();
-        return new Promise(function (res) { im.onload = res; im.onerror = res; });
-      }));
-      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
-      var canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true });
-      if (i > 0) doc.addPage('a4', cfg.orient);
-      doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, built.page.mmW, built.page.mmH);
-    }
-    return doc.output('blob');
+    var imgs = doc.querySelectorAll('img');
+    await Promise.all(Array.prototype.map.call(imgs, function (im) {
+      if (im.complete && im.naturalWidth > 0) return Promise.resolve();
+      return new Promise(function (res) { im.onload = res; im.onerror = res; });
+    }));
+    if (doc.fonts && doc.fonts.ready) { try { await doc.fonts.ready; } catch (e) {} }
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
   } finally {
-    stage.remove();
-    drawings.forEach(function (d) { if (d.url) URL.revokeObjectURL(d.url); });
+    setTimeout(function () {
+      iframe.remove();
+      pr.drawings.forEach(function (d) { if (d.url) URL.revokeObjectURL(d.url); });
+    }, 60000);
   }
+  return { pageCount: pr.pageCount, orient: pr.orient };
 }
 
-global.CVPdf = { toPdf: toPdf, _internals: { parseSheet: parseSheet, parseStyles: parseStyles, buildPages: buildPages, parseDrawings: parseDrawings, sheetEntry: sheetEntry, parseShared: parseShared, parseTheme: parseTheme } };
+global.CVPdf = { buildPrint: buildPrint, printPdf: printPdf, _internals: { parseSheet: parseSheet, parseStyles: parseStyles, buildPages: buildPages, parseDrawings: parseDrawings, sheetEntry: sheetEntry, parseShared: parseShared, parseTheme: parseTheme } };
 })(typeof window !== 'undefined' ? window : globalThis);
