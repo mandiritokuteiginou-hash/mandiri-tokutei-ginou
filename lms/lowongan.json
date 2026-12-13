@@ -251,28 +251,6 @@
   },
   {
    "bidang": "Konstruksi",
-   "posisi": "Pekerja Perancah (Tobi) — Hiroshima",
-   "lokasi": "Hiroshima — Hiroshima-shi, Asaminami-ku",
-   "gaji": 243800,
-   "gajiLabel": "¥243.800/bln",
-   "kuota": "3",
-   "visa": "Tokutei Ginou 1",
-   "bahasa": "JLPT N4",
-   "ssw": "Konstruksi",
-   "usia": "",
-   "syarat": [
-    "Laki-laki",
-    "Wajib SIM (tertulis)"
-   ],
-   "domisili": "kokunai",
-   "domLabel": "Khusus domisili Jepang (Kokunai)",
-   "free": true,
-   "kyujin": "kyujin/k08.png",
-   "poster": "poster/p08.png",
-   "thumb": "poster/t08.webp"
-  },
-  {
-   "bidang": "Konstruksi",
    "posisi": "Pekerja Konstruksi (Doboku)",
    "lokasi": "Kagoshima — Kagoshima-shi",
    "gaji": 225900,
