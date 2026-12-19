@@ -16,6 +16,9 @@
   main{ max-width:860px; margin:0 auto; padding:18px 14px 40px; }
   .card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
   input[type=password],input[type=text]{ width:100%; padding:11px 12px; font-size:16px; border:1.5px solid var(--line); border-radius:10px; }
+  select{ padding:11px 12px; font-size:15px; border:1.5px solid var(--line); border-radius:10px; background:#fff; }
+  .toolbar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0 4px; }
+  .toolbar input[type=text]{ width:auto; flex:1; min-width:200px; }
   .btn{ border:none; cursor:pointer; border-radius:10px; padding:10px 16px; font-size:14.5px; font-weight:700; background:var(--navy); color:#fff; }
   .btn-gold{ background:var(--gold); color:#231a00; }
   .btn-ghost{ background:#eef0f6; color:var(--navy2); }
@@ -60,6 +63,16 @@
         </div>
       </div>
       <p class="err" id="list-err"></p>
+      <div class="toolbar">
+        <input type="text" id="cari" placeholder="Cari nama / nomor terima / WA / email…" autocomplete="off">
+        <select id="urut">
+          <option value="waktu-desc">Waktu · Terbaru dulu</option>
+          <option value="waktu-asc">Waktu · Terlama dulu</option>
+          <option value="nama-asc">Nama · A–Z</option>
+          <option value="nama-desc">Nama · Z–A</option>
+        </select>
+      </div>
+      <p class="mut" id="info-hitung" style="margin:4px 0 8px;"></p>
       <div style="overflow-x:auto;">
       <table>
         <thead><tr><th>Waktu (JST)</th><th>Nomor Terima</th><th>Nama</th><th>Cabang</th><th>Jalur</th><th>WA</th><th></th></tr></thead>
@@ -130,21 +143,40 @@ function lencanaJalur(j) {
 function labelJalurPanjang(j) {
   return j === 'gijinkoku' ? 'Gijinkoku' : (j === 'persiapan' ? 'Belum tahu / Persiapan' : (j === 'tokutei' ? 'Tokutei Ginou' : ''));
 }
+var semuaBaris = [];
+function gambarDaftar() {
+  var q = ($('cari').value || '').trim().toLowerCase();
+  var mode = $('urut').value;
+  var rows = semuaBaris.filter(function (r) {
+    if (!q) return true;
+    return [r.nama, r.receipt_no, r.wa, r.email].some(function (v) {
+      return String(v || '').toLowerCase().indexOf(q) !== -1;
+    });
+  });
+  rows.sort(function (a, b) {
+    if (mode === 'nama-asc') return String(a.nama || '').localeCompare(String(b.nama || ''));
+    if (mode === 'nama-desc') return String(b.nama || '').localeCompare(String(a.nama || ''));
+    if (mode === 'waktu-asc') return new Date(a.created_at) - new Date(b.created_at);
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+  $('info-hitung').textContent = semuaBaris.length
+    ? 'Menampilkan ' + rows.length + ' dari ' + semuaBaris.length + ' pengiriman'
+    : '';
+  $('tbody').innerHTML = rows.map(function (r) {
+    var t = new Date(r.created_at);
+    var jst = t.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour12: false });
+    return '<tr><td>' + esc(jst) + '</td><td>' + esc(r.receipt_no) + '</td><td><b>' + esc(r.nama) + '</b></td><td>' + (r.cabang === 'jepang' ? 'Di Jepang' : 'Di Indonesia') + '</td><td>' + lencanaJalur(r.payload && r.payload.jalur) + '</td><td>' + esc(r.wa || '') + '</td>'
+      + '<td><button class="btn btn-ghost" data-lihat="' + r.id + '">Lihat</button></td></tr>';
+  }).join('') || '<tr><td colspan="7" class="mut">' + (semuaBaris.length ? 'Tidak ada yang cocok dengan pencarian.' : 'Belum ada pengiriman.') + '</td></tr>';
+  document.querySelectorAll('[data-lihat]').forEach(function (b) {
+    b.addEventListener('click', function () { lihatDetail(b.getAttribute('data-lihat')); });
+  });
+}
 function muatDaftar() {
   $('list-err').textContent = '';
-  fetch(SUPABASE_CFG.url + '/rest/v1/cv_submissions?select=id,receipt_no,nama,wa,email,cabang,payload,created_at&order=created_at.desc&limit=100', { headers: headers() })
+  fetch(SUPABASE_CFG.url + '/rest/v1/cv_submissions?select=id,receipt_no,nama,wa,email,cabang,payload,created_at&order=created_at.desc&limit=1000', { headers: headers() })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function (rows) {
-      $('tbody').innerHTML = rows.map(function (r) {
-        var t = new Date(r.created_at);
-        var jst = t.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour12: false });
-        return '<tr><td>' + esc(jst) + '</td><td>' + esc(r.receipt_no) + '</td><td><b>' + esc(r.nama) + '</b></td><td>' + (r.cabang === 'jepang' ? 'Di Jepang' : 'Di Indonesia') + '</td><td>' + lencanaJalur(r.payload && r.payload.jalur) + '</td><td>' + esc(r.wa || '') + '</td>'
-          + '<td><button class="btn btn-ghost" data-lihat="' + r.id + '">Lihat</button></td></tr>';
-      }).join('') || '<tr><td colspan="7" class="mut">Belum ada pengiriman.</td></tr>';
-      document.querySelectorAll('[data-lihat]').forEach(function (b) {
-        b.addEventListener('click', function () { lihatDetail(b.getAttribute('data-lihat')); });
-      });
-    })
+    .then(function (rows) { semuaBaris = rows; gambarDaftar(); })
     .catch(function (e) { $('list-err').textContent = 'Gagal memuat daftar: ' + e.message + ' (kode akses mungkin salah, atau tabel belum dibuat).'; });
 }
 function lihatDetail(id) {
@@ -276,6 +308,8 @@ $('btn-hapus').addEventListener('click', function () {
     .catch(function (e) { alert('Hapus gagal: ' + e.message); });
 });
 $('btn-muat').addEventListener('click', muatDaftar);
+$('cari').addEventListener('input', gambarDaftar);
+$('urut').addEventListener('change', gambarDaftar);
 $('btn-keluar').addEventListener('click', function () {
   sessionStorage.removeItem('cv_admin_hash'); adminHash = '';
   $('app').hidden = true; $('login-card').hidden = false;
