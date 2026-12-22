@@ -256,7 +256,66 @@ sheets.push({ name: sm[1], path: target});
 for (var i = 0; i < sheets.length; i++) if (sheets[i].name === wantName) return sheets[i];
 return sheets[0];
 }
-async function fillTemplate(key, editsBySheet, photoSpec) {
+/* Perapian sel templat mitra tanpa mengubah susunannya: fit = { sheet: { sel: 's'|'sl'|'w' } }
+* s = kecilkan agar muat, sl = sama + rata kiri, w = bungkus baris. */
+async function fitCells(zip, fit) {
+var file = zip.file('xl/styles.xml');
+var styles = await file.async('string');
+var blk = /<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/.exec(styles);
+if (!blk) return;
+var xfs = blk[1].match(/<xf\b[^>]*?\/>|<xf\b[^>]*?>[\s\S]*?<\/xf>/g);
+var made = {};
+function variant(i, mode) {
+var key = i + mode;
+if (made[key] !== undefined) return made[key];
+var xf = xfs[i] || xfs[0];
+var al = (/<alignment\b([^>]*?)\/>/.exec(xf) || [0, ''])[1];
+al = al.replace(/\s(shrinkToFit|wrapText)="[^"]*"/g, '');
+if (mode === 'sl') al = al.replace(/\s(horizontal|indent)="[^"]*"/g, '') + ' horizontal="left"';
+al += mode === 'w' ? ' wrapText="1"' : ' shrinkToFit="1"';
+var open = /^<xf\b[^>]*?(?=\/?>)/.exec(xf)[0].replace(/\sapplyAlignment="[^"]*"/, '');
+var prot = (/<protection\b[^>]*\/>/.exec(xf) || [''])[0];
+xfs.push(open + ' applyAlignment="1"><alignment' + al + '/>' + prot + '</xf>');
+return (made[key] = xfs.length - 1);
+}
+var names = Object.keys(fit);
+for (var n = 0; n < names.length; n++) {
+var sh = await sheetPath(zip, names[n]);
+var xml = await zip.file(sh.path).async('string');
+Object.keys(fit[names[n]]).forEach(function (ref) {
+xml = xml.replace(new RegExp('<c r="' + ref + '"([^>]*?)(/?)>'), function (all, a, slash) {
+var m = /\ss="(\d+)"/.exec(a), id = variant(m ? +m[1] : 0, fit[names[n]][ref]);
+return '<c r="' + ref + '"' + (m ? a.replace(/\ss="\d+"/, ' s="' + id + '"') : ' s="' + id + '"' + a) + slash + '>';
+});
+});
+zip.file(sh.path, xml);
+}
+styles = styles.replace(blk[0], function () { return '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>'; });
+zip.file('xl/styles.xml', styles);
+}
+/* Teks isian templat mitra berwarna merah (penanda bagi pengisi) — dicetak hitam. */
+async function blackenRed(zip) {
+var paths = ['xl/styles.xml', 'xl/sharedStrings.xml'];
+for (var i = 0; i < paths.length; i++) {
+var f = zip.file(paths[i]);
+if (f) zip.file(paths[i], (await f.async('string')).replace(/rgb="FFFF0000"/g, 'rgb="FF000000"'));
+}
+}
+async function addMerges(zip, merge) {
+var names = Object.keys(merge);
+for (var n = 0; n < names.length; n++) {
+var sh = await sheetPath(zip, names[n]);
+var xml = await zip.file(sh.path).async('string');
+var add = merge[names[n]].map(function (r) { return '<mergeCell ref="' + r + '"/>'; }).join('');
+xml = xml.replace(/<mergeCells[^>]*>([\s\S]*?)<\/mergeCells>/, function (all, inner) {
+return '<mergeCells count="' + ((inner.match(/<mergeCell /g) || []).length + merge[names[n]].length) + '">' + inner + add + '</mergeCells>';
+});
+zip.file(sh.path, xml);
+}
+}
+function fitList(out, refs, mode) { refs.forEach(function (r) { out[r] = mode || 's'; }); return out; }
+
+async function fillTemplate(key, editsBySheet, photoSpec, extra) {
 var JSZipCtor = (typeof JSZip!== 'undefined')? JSZip: global.JSZip;
 var zip = await JSZipCtor.loadAsync(b64ToBytes(global.CV_TEMPLATES[key]));
 var names = Object.keys(editsBySheet);
@@ -266,6 +325,9 @@ var xml = await zip.file(sh.path).async('string');
 xml = setCells(xml, editsBySheet[names[i]]);
 zip.file(sh.path, xml);
 }
+if (extra && extra.fit) await fitCells(zip, extra.fit);
+if (extra && extra.black) await blackenRed(zip);
+if (extra && extra.merge) await addMerges(zip, extra.merge);
 if (photoSpec && photoSpec.photo && photoSpec.photo.data) {
 try { await embedPhoto(zip, photoSpec.sheet, photoSpec.kind, photoSpec.photo); } catch (e) { /* foto gagal semat: berkas tetap valid tanpa foto */ }
 }
@@ -419,7 +481,11 @@ var mot = susunMotivasi(p);
 if (mot) map['L47'] = mot;
 map['L71'] = susunKibou(p);
 var sheets = {}; sheets['履歴書'] = map;
-return fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null);
+var fit = fitList({}, ['E3', 'C9', 'C16', 'I16', 'I25']);
+fitList(fit, ['H21', 'H30', 'C19', 'C30', 'L47', 'L71'], 'w');
+JPC_HIST.forEach(function (g) { fit['D' + g] = 'sl'; });
+JPC_QUAL.forEach(function (g) { fit['N' + g] = 's'; });
+return fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null, { fit: { '履歴書': fit } });
 }
 
 /* ---------------- Jinzainesia ---------------- */
@@ -451,23 +517,28 @@ if (e.selesai) map['I' + r] = fmtYM(e.selesai);
 });
 var ln = (p.pekerjaan || []).filter(function (j) { return j.tempat === 'Jepang';});
 var idn = (p.pekerjaan || []).filter(function (j) { return j.tempat!== 'Jepang';});
-map['A20'] = ''; map['E20'] = ''; map['E21'] = ''; map['G20'] = ''; map['I20'] = '';
-if (ln.length) {
-map['A20'] = bersih(ln[0].perusahaan);
-map['E20'] = '国：日本';
-map['E21'] = '分野：' + bersih(ln[0].posisi);
-if (ln[0].mulai) map['G20'] = fmtYM(ln[0].mulai);
-if (ln[0].selesai) map['I20'] = fmtYM(ln[0].selesai);
-}
-map['A26'] = ''; map['E26'] = ''; map['E27'] = ''; map['G26'] = ''; map['I26'] = '';
-if (idn.length) {
-map['A26'] = bersih(idn[0].perusahaan);
-map['E26'] = '分野：';
-map['E27'] = '内容：' + bersih(idn[0].posisi);
-if (idn[0].mulai) map['G26'] = fmtYM(idn[0].mulai);
-if (idn[0].selesai) map['I26'] = fmtYM(idn[0].selesai);
-}
-['G16', 'I16', 'G17', 'I17', 'G22', 'I22', 'G28', 'I28', 'G30', 'I30', 'G34', 'G35'].forEach(function (c) { map[c] = '';});
+/* baris templat: luar negeri 2 (20, 22), Indonesia 3 (26, 28, 30); bila lebih, ambil yang terbaru */
+function terbaru(list, n) { return list.slice().sort(function (x, y) { return String(x.mulai || '').localeCompare(String(y.mulai || '')); }).slice(-n); }
+[20, 22].forEach(function (r) { ['A', 'G', 'I'].forEach(function (c) { map[c + r] = ''; }); map['E' + r] = ''; map['E' + (r + 1)] = ''; });
+[26, 28, 30].forEach(function (r) { ['A', 'G', 'I'].forEach(function (c) { map[c + r] = ''; }); map['E' + r] = ''; map['E' + (r + 1)] = ''; });
+terbaru(ln, 2).forEach(function (j, i) {
+var r = 20 + 2 * i;
+map['A' + r] = bersih(j.perusahaan);
+map['E' + r] = '国：日本';
+map['E' + (r + 1)] = '分野：' + bersih(j.posisi);
+if (j.mulai) map['G' + r] = fmtYM(j.mulai);
+if (j.selesai) map['I' + r] = fmtYM(j.selesai);
+});
+terbaru(idn, 3).forEach(function (j, i) {
+var r = 26 + 2 * i;
+map['A' + r] = bersih(j.perusahaan);
+map['E' + r] = '分野：';
+map['E' + (r + 1)] = '内容：' + bersih(j.posisi);
+if (j.mulai) map['G' + r] = fmtYM(j.mulai);
+if (j.selesai) map['I' + r] = fmtYM(j.selesai);
+});
+['G34', 'G35', 'D44', 'I44', 'D46'].forEach(function (c) { map[c] = '';});
+if (opts && opts.photo) map['H3'] = '';
 if (p.tinggi_cm) map['D37'] = bersih(p.tinggi_cm) + 'cm';
 map['I37'] = ''; /* ukuran sepatu tidak ditanya di form web */
 if (p.berat_kg) map['D38'] = bersih(p.berat_kg) + 'kg';
@@ -500,14 +571,17 @@ map['H' + r] = pk + (tg? ((pk? '': '') + '（' + ((tg === 'Tinggal bersama' || t
 var mot2 = susunMotivasi(p);
 if (mot2) map['A48'] = mot2;
 var sheets = {}; sheets['Sheet1'] = map;
-return fillTemplate('JINZAINESIA', sheets, (opts && opts.photo)? { sheet: 'Sheet1', kind: 'Jinzainesia', photo: opts.photo}: null);
+var fit = fitList({}, ['C6', 'C10', 'G10', 'A15', 'A16', 'A17', 'A20', 'A22', 'A26', 'A28', 'A30', 'E21', 'E23', 'E27', 'E29', 'E31']);
+fitList(fit, ['B4', 'A48'], 'w');
+return fillTemplate('JINZAINESIA', sheets, (opts && opts.photo)? { sheet: 'Sheet1', kind: 'Jinzainesia', photo: opts.photo}: null, { fit: { 'Sheet1': fit }, black: true });
 }
 
 /* ---------------- IPPS ---------------- */
 async function renderIPPS(p, opts) {
 var now = new Date();
 var map = {};
-map['E2'] = now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日現在';
+map['E2'] = '';
+map['C2'] = now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日現在';
 if (bersih(p.katakana)) map['B3'] = bersih(p.katakana);
 map['E3'] = genderJP(p.gender);
 map['B4'] = bersih(p.nama);
@@ -571,7 +645,10 @@ if (b.level) qa['A5'] = '4，日本語会話能力：　N5、　N4、　N3、　
 if (bersih(p.total_tg1)) qa['A6'] = '5，特定技能1号残年数：' + sisaTG1(p.total_tg1);
 if (bersih(pk.tanggal_mulai)) qa['A7'] = '6，転職希望日：　即時、　三ヶ月以内、　半年以内 → ' + kigouMulai(pk.tanggal_mulai);
 if (Object.keys(qa).length) sheets['以下の問題を回答してください。'] = qa;
-return fillTemplate('IPPS', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'IPPS', photo: opts.photo}: null);
+var fit = fitList({}, ['A2', 'B3', 'B4', 'B7', 'F7', 'F9', 'F11']);
+fitList(fit, ['A9', 'A13', 'I21', 'I29'], 'w');
+for (var k = 4; k <= 19; k++) { fit['K' + k] = 's'; fit['C' + k] = 's'; }
+return fillTemplate('IPPS', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'IPPS', photo: opts.photo}: null, { fit: { '履歴書': fit }, black: true, merge: { '履歴書': ['C2:E2', 'A8:E8', 'A12:E12'] } });
 }
 function sisaTG1(total) {
 var m = String(total).match(/(\d+)\s*(?:年|tahun)(?:\s*(\d+)\s*(?:ヶ月|bulan))?/);

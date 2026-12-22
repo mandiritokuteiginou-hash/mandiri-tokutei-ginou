@@ -344,7 +344,7 @@ function cellCss(cell, styles, s) {
   css += 'text-align:' + (ha === 'center' || ha === 'centerContinuous' ? 'center' : (ha === 'right' ? 'right' : 'left')) + ';';
   var va = al.vertical || 'top';
   css += 'align-items:' + (va === 'center' ? 'center' : (va === 'bottom' ? 'flex-end' : 'flex-start')) + ';';
-  return { css: css, wrap: !!al.wrapText };
+  return { css: css, wrap: !!al.wrapText, shrink: al.shrinkToFit === '1' || al.shrinkToFit === 'true', px: font.sz * 96 / 72 * (s || 1) };
 }
 function buildPages(model, styles, drawings, cfg) {
   var page = A4[cfg.orient];
@@ -469,8 +469,16 @@ function buildPages(model, styles, drawings, cfg) {
           if (!val && !hasStyle && !mgc) continue;
           var cs = cell ? cellCss(cell, styles, s) : { css: '', wrap: false };
           var x = (cumX[c] - cumX[rg[0]]) * s, y = (cumY[r] - cumY[rr.r1]) * s;
+          /* shrinkToFit: kecilkan huruf sampai teks satu baris muat (perkiraan lebar glif) */
+          var fitCss = '';
+          if (cs.shrink && val && String(val).indexOf('\n') < 0) {
+            var em = 0, gi;
+            for (gi = 0; gi < String(val).length; gi++) em += String(val).charCodeAt(gi) > 0x2E7F ? 1 : 0.6;
+            var muat = (w * s - 6) / em;
+            if (muat < cs.px) fitCss = 'font-size:' + muat + 'px;';
+          }
           html += '<div style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + (w * s) + 'px;height:' + (h * s) + 'px;'
-            + 'box-sizing:border-box;padding:0 2px;overflow:hidden;display:flex;' + cs.css + '">'
+            + 'box-sizing:border-box;padding:0 2px;overflow:hidden;display:flex;' + cs.css + fitCss + '">'
             + '<div style="width:100%;line-height:1.15;' + (cs.wrap || String(val).indexOf('\n') >= 0 ? 'white-space:pre-wrap;word-break:break-word;' : 'white-space:nowrap;') + '">'
             + escHtml(val).replace(/\n/g, '<br>') + '</div></div>';
         }
