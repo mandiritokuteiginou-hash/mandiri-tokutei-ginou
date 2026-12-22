@@ -143,19 +143,20 @@ if (/^(ginou ?)?(jisshu|jishu)(sei)?$|^magang$/i.test(t)) return '技能実習';
 return t;
 }
 function susunKibou(p) {
+/* 本人希望欄 — kalimat sopan (丁寧語・謙譲語); teks bebas kandidat tidak diubah */
 var kibou = '';
-if (bersih(p.pekerjaan_dicari)) kibou += '希望職種：' + bidangSSWJP(p.pekerjaan_dicari) + '。';
-kibou += '国籍：インドネシア';
-if (p.cabang === 'indonesia') kibou += '／現在インドネシア在住（インドネシアから応募）';
+if (bersih(p.pekerjaan_dicari)) kibou += '希望職種は' + bidangSSWJP(p.pekerjaan_dicari) + 'でございます。';
+kibou += '国籍はインドネシアで、';
+if (p.cabang === 'indonesia') kibou += '現在はインドネシアに在住しており、現地より応募いたします。';
 else {
-kibou += '／現在日本在住';
-if (bersih(p.status_izin_tinggal)) kibou += '／在留資格：' + statusJP(p.status_izin_tinggal);
-if (bersih(p.izin_tinggal_berlaku_sampai)) {
-var t = String(p.izin_tinggal_berlaku_sampai).split('-');
-if (t.length === 3) kibou += '／在留期間：' + t[0] + '年' + (+t[1]) + '月' + (+t[2]) + '日まで';
+kibou += '現在は日本に在住しております。';
+var izin = [];
+if (bersih(p.status_izin_tinggal)) izin.push('在留資格は「' + statusJP(p.status_izin_tinggal) + '」');
+var t = String(p.izin_tinggal_berlaku_sampai || '').split('-');
+if (t.length === 3) izin.push('在留期限は' + t[0] + '年' + (+t[1]) + '月' + (+t[2]) + '日');
+if (izin.length) kibou += izin.join('、') + 'でございます。';
 }
-}
-if (bersih(p.alasan_pindah)) kibou += '。転職理由：' + bersih(p.alasan_pindah);
+if (bersih(p.alasan_pindah)) kibou += '転職理由：' + bersih(p.alasan_pindah).replace(/[。.]+$/, '') + '。';
 return kibou;
 }
 function susunMotivasi(p) {
@@ -340,6 +341,11 @@ xml = setCells(xml, editsBySheet[names[i]]);
 zip.file(sh.path, xml);
 }
 if (extra && extra.fit) await fitCells(zip, extra.fit);
+if (extra && extra.unmerge) for (var un in extra.unmerge) {
+var up = (await sheetPath(zip, un)).path, ux = await zip.file(up).async('string');
+extra.unmerge[un].forEach(function (ref) { ux = ux.replace('<mergeCell ref="' + ref + '"/>', ''); });
+zip.file(up, ux);
+}
 if (extra && extra.heights) await setHeights(zip, extra.heights);
 if (extra && extra.black) await blackenRed(zip);
 if (extra && extra.merge) await addMerges(zip, extra.merge);
@@ -507,7 +513,7 @@ fitList(fit, ['H21', 'H30', 'C19', 'C30', 'L47', 'L71'], 'w');
 JPC_HIST.forEach(function (g) { fit['D' + g] = 'sl'; });
 JPC_QUAL.forEach(function (g) { fit['N' + g] = 's'; });
 ['H21', 'H30'].forEach(function (k) { if (map[k] && map[k].length > 24) { map[k] = map[k].replace('@', '\n@'); fit[k] = 'w'; } });
-return fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null, { fit: { '履歴書': fit }, heights: { '履歴書': { 72: 12.5, 73: 12.5 } } });
+return fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null, { fit: { '履歴書': fit }, unmerge: { '履歴書': ['L71:R73', 'L74:R76'] }, merge: { '履歴書': ['L71:R76'] } });
 }
 
 /* ---------------- Tokuty (特定技能履歴書) ---------------- */
@@ -571,7 +577,7 @@ else if (th || bl) { map['E51'] = th ? th[1] : '0'; map['G51'] = bl ? bl[1] : '0
 else if (tg1) peringatan.push('total masa TG1 "' + tg1 + '" tidak terbaca, isi manual');
 sisip('K51', bersih(kini.jenis));
 sisip('E52', bahasaJp);
-sisip('K52', kini.sudah_resign ? '退社済み' + (bersih(kini.tanggal_resign) ? '（' + tgl(kini.tanggal_resign) + '）' : '') : tgl(kini.tanggal_resign));
+sisip('K52', kini.sudah_resign ? '退職済み' + (bersih(kini.tanggal_resign) ? '（' + tgl(kini.tanggal_resign) + '）' : '') : tgl(kini.tanggal_resign));
 sisip('E53', ['インドネシア語', bersih(p.bahasa_lain)].filter(Boolean).join('、'));
 sisip('K53', tgl(kini.tanggal_mulai));
 
