@@ -68,7 +68,6 @@ function susun(p, fotoUrl, sekarang) {
   (p.pekerjaan || []).forEach(function (j) {
     if (b(j.perusahaan) && !b(j.mulai)) peringatan.push('tahun/bulan masuk kerja di ' + b(j.perusahaan) + ' kosong');
   });
-  if (/[A-Za-z]{4,}/.test(motivasi)) peringatan.push('志望の動機 masih berbahasa Indonesia/Inggris');
   if (!b(p.katakana)) peringatan.push('nama katakana kosong');
 
   var h1 = '<section class="hal">'

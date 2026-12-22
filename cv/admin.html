@@ -269,8 +269,9 @@ document.querySelectorAll('[data-render]').forEach(function (b) {
     var fmt = b.getAttribute('data-render');
     $('render-status').textContent = 'Menyiapkan ' + fmt + '…';
     ambilFoto().then(function (foto) {
-      return RENDER_FN[fmt](current.payload, { photo: foto });
+      return RENDER_FN[fmt](CVRender.jepang(current.payload), { photo: foto });
     }).then(function (blob) {
+      blob.peringatan = (blob.peringatan || []).concat(CVRender.belumJepang(current.payload));
       unduhBlob(blob, namaBerkas(fmt, 'xlsx'));
       $('render-status').textContent = 'Berkas ' + fmt + ' (XLSX) terunduh.' + (blob.peringatan && blob.peringatan.length ? ' PERIKSA: ' + blob.peringatan.join('; ') + '.' : '');
     }).catch(function (e) { $('render-status').textContent = 'Render ' + fmt + ' gagal: ' + e.message; });
@@ -283,14 +284,15 @@ document.querySelectorAll('[data-render-pdf]').forEach(function (b) {
     $('render-status').textContent = 'Menyiapkan PDF ' + fmt + '… (perlu beberapa detik)';
     ambilFoto().then(function (foto) {
       /* MHLW punya tata letak PDF sendiri; format lain digambar ulang dari XLSX. */
-      if (fmt === 'MHLW') return CVMhlwPdf.printPdf(current.payload, foto);
-      return RENDER_FN[fmt](current.payload, { photo: foto }).then(function (xlsxBlob) {
+      if (fmt === 'MHLW') return CVMhlwPdf.printPdf(CVRender.jepang(current.payload), foto);
+      return RENDER_FN[fmt](CVRender.jepang(current.payload), { photo: foto }).then(function (xlsxBlob) {
         return Promise.resolve(CVPdf.printPdf(xlsxBlob, fmt)).then(function (x) {
           return { peringatan: (xlsxBlob.peringatan || []).concat((x && x.peringatan) || []) };
         });
       });
     }).then(function (hasil) {
-      var cek = hasil && hasil.peringatan && hasil.peringatan.length ? ' PERIKSA: ' + hasil.peringatan.join('; ') + '.' : '';
+      var daftar = ((hasil && hasil.peringatan) || []).concat(CVRender.belumJepang(current.payload));
+      var cek = daftar.length ? ' PERIKSA: ' + daftar.join('; ') + '.' : '';
       $('render-status').textContent = 'Dialog cetak ' + fmt + ' terbuka — pilih "Simpan sebagai PDF" (nama berkas: ' + namaBerkas(fmt, 'pdf') + '). PDF hasil cetak berlapisan teks (bisa dipilih & dicari).' + cek;
     }).catch(function (e) { $('render-status').textContent = 'Render PDF ' + fmt + ' gagal: ' + e.message; });
   });

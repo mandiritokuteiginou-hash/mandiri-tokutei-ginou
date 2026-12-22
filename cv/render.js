@@ -172,6 +172,71 @@ return (kp? '〒' + kp + '　': '') + bersih(p.alamat_jp.alamat);
 return bersih(p.alamat);
 }
 
+/* ---------------- isian Indonesia → istilah Jepang formal ----------
+ * Hanya kata yang pasti artinya; teks lain dibiarkan dan dilaporkan oleh belumJepang(). */
+function kamus(teks) {
+var o = {};
+teks.split(';').forEach(function (x) { var kv = x.split('='); kv[0].split('|').forEach(function (k) { o[k] = kv[1]; }); });
+return o;
+}
+var KM_POSISI = kamus('operator produksi=製造オペレーター;staf produksi|staf bagian produksi|karyawan produksi=製造スタッフ;magang|pemagang|ginou jisshusei|jisshusei=技能実習生;kasir=レジ担当;pelayan|waiter|waitress=ホールスタッフ;koki|juru masak|cook=調理担当;perawat=看護師;caregiver|perawat lansia=介護職員;admin|staf administrasi=事務職;sopir|driver=運転手;satpam|security=警備員;petani=農業作業員;buruh pabrik=工場作業員;karyawan=社員;welder|tukang las=溶接工;mekanik=整備士;cleaning service=清掃スタッフ;housekeeping|room attendant=客室清掃係;resepsionis|front office=フロント係;quality control|qc=品質管理担当;packing|operator packing=梱包担当;guru=教員;sales|pramuniaga=販売員');
+var KM_JURUSAN = kamus('umum=普通科;ipa=自然科学コース;ips=社会科学コース;bahasa=言語コース;perhotelan|akomodasi perhotelan=宿泊業務科;tata boga=調理科;tata busana=服飾科;keperawatan|asisten keperawatan=看護科;farmasi=薬学科;akuntansi=会計科;administrasi perkantoran=事務科;pemasaran=販売科;multimedia=マルチメディア科;teknik komputer dan jaringan=コンピュータネットワーク科;teknik informatika=情報工学科;teknik kendaraan ringan|teknik otomotif|otomotif=自動車整備科;teknik sepeda motor=二輪車整備科;teknik mesin=機械科;teknik pemesinan=機械加工科;teknik listrik|teknik instalasi tenaga listrik=電気科;pertanian|agribisnis=農業科;sastra jepang=日本文学科;pendidikan bahasa jepang=日本語教育学科');
+var KM_HUBUNGAN = kamus('ayah=父;ibu=母;suami=夫;istri=妻;anak=子;kakak=兄・姉;adik=弟・妹;kakek=祖父;nenek=祖母;saudara=親族;lainnya=その他');
+var KM_KERJA_KELUARGA = kamus('petani=農業;nelayan=漁業;karyawan|karyawan swasta|swasta=会社員;ibu rumah tangga|irt=主婦;wiraswasta|wirausaha=自営業;pedagang=商業;guru=教員;pns=公務員;buruh=作業員;pelajar|siswa=学生;mahasiswa=大学生;tidak bekerja|pensiun=無職;sopir=運転手');
+var KM_BAHASA = kamus('inggris=英語;mandarin=中国語;korea=韓国語;arab=アラビア語;melayu=マレー語;jawa=ジャワ語;sunda=スンダ語;madura=マドゥラ語;bali=バリ語;batak=バタク語');
+function cari(km, v) {
+var k = bersih(v).toLowerCase().replace(/\s+/g, ' ');
+return Object.prototype.hasOwnProperty.call(km, k) ? km[k] : v;
+}
+function jepangBahasa(v) {
+if (!bersih(v)) return v;
+return bersih(v).split(/\s*(?:,|\/|&|\bdan\b)\s*/i).filter(Boolean).map(function (x) {
+var dasar = /\s*(dasar|pasif)$/i.test(x), inti = x.replace(/^bahasa\s+/i, '').replace(/\s*(dasar|pasif)$/i, ''), jp = cari(KM_BAHASA, inti);
+return jp === inti ? x : jp + (dasar ? '（基礎）' : '');
+}).join('、');
+}
+function jepangSertifikat(v) {
+var m = /^sim\s*([abc])\b/i.exec(bersih(v));
+if (!m) return v;
+return { a: '普通自動車', b: '大型自動車', c: '普通二輪' }[m[1].toLowerCase()] + '運転免許（インドネシア）取得';
+}
+/* salinan payload dengan istilah Jepang; payload asli tidak diubah */
+function jepang(p) {
+var q = JSON.parse(JSON.stringify(p || {}));
+(q.pendidikan || []).forEach(function (e) { if (e.jurusan) e.jurusan = cari(KM_JURUSAN, e.jurusan); });
+(q.pekerjaan || []).forEach(function (j) { if (j.posisi) j.posisi = cari(KM_POSISI, j.posisi); });
+(q.keluarga || []).forEach(function (k) {
+if (k.hubungan) k.hubungan = cari(KM_HUBUNGAN, k.hubungan);
+if (k.pekerjaan) k.pekerjaan = cari(KM_KERJA_KELUARGA, k.pekerjaan);
+});
+(q.sertifikat_lain || []).forEach(function (c) { if (c.nama) c.nama = jepangSertifikat(c.nama); });
+if (q.bahasa_lain) q.bahasa_lain = jepangBahasa(q.bahasa_lain);
+var k = q.pekerjaan_kini;
+if (k) {
+if (k.jenis) k.jenis = /^magang$/i.test(bersih(k.jenis)) ? '技能実習' : cari(KM_POSISI, k.jenis);
+if (/^ada$/i.test(bersih(k.bonus))) k.bonus = 'あり';
+}
+return q;
+}
+/* daftar isian yang masih berbahasa Indonesia/Inggris (nama orang, sekolah, perusahaan, alamat dikecualikan) */
+function belumJepang(p) {
+var q = jepang(p), ada = [];
+function cek(label, v) {
+var t = bersih(v).replace(/\b(JLPT|JFT|JPT|Basic)\b/g, '');
+if (/[A-Za-z]{3,}/.test(t) && ada.indexOf(label) < 0) ada.push(label);
+}
+cek('motivasi', q.motivasi);
+cek('alasan pindah', q.alasan_pindah);
+(q.pendidikan || []).forEach(function (e) { cek('jurusan', e.jurusan); });
+(q.pekerjaan || []).forEach(function (j) { cek('posisi kerja', j.posisi); });
+(q.keluarga || []).forEach(function (k) { cek('pekerjaan keluarga', k.pekerjaan); });
+(q.sertifikat_lain || []).forEach(function (c) { cek('nama sertifikat', c.nama); });
+cek('bahasa lain', q.bahasa_lain);
+cek('jenis pekerjaan sekarang', (q.pekerjaan_kini || {}).jenis);
+if (!/tidak (pernah|ada)/i.test(q.riwayat_magang || '')) cek('riwayat magang', q.riwayat_magang);
+return ada.length ? ['belum bahasa Jepang formal: ' + ada.join(', ') + ' (terjemahkan sebelum dikirim)'] : [];
+}
+
 /* ---------------- bedah XML xlsx ---------------- */
 function colIdx(col) {
 var n = 0;
@@ -771,7 +836,7 @@ var s = p.ssw || {};
 if (s.bidang) map['I41'] = bidangSSWJP(s.bidang);
 var sm = p.senmonkyuu || {};
 map['D42'] = sm.ada? ('有（分野：' + bersih(sm.bidang || '専門級') + '）'): '無';
-var simLain = (p.sertifikat_lain || []).filter(function (c) { return /sim/i.test(c.nama || '');});
+var simLain = (p.sertifikat_lain || []).filter(function (c) { return /sim|免許/i.test(c.nama || '');});
 map['I42'] = simLain.length? '有（' + bersih(simLain[0].nama) + '）': '';
 map['I46'] = p.merokok === 'Ya'? '有': (p.merokok === 'Tidak'? '無': '');
 /* Susunan keluarga — tabel baris 34..35 (peta render_cv_jinzainesia.py):
@@ -1057,6 +1122,8 @@ renderIPPS: renderIPPS,
 renderMHLW: renderMHLW,
 renderTokuty: renderTokuty,
 paketTokuty: paketTokuty,
+jepang: jepang,
+belumJepang: belumJepang,
 _internals: { eduLines: eduLines, jobLines: jobLines, buildQuals: buildQuals, setCells: setCells,
 bersih: bersih, umurDari: umurDari, alamatGenjo: alamatGenjo, cleanPhone: cleanPhone, genderJP: genderJP, susunKibou: susunKibou, susunMotivasi: susunMotivasi}
 };
