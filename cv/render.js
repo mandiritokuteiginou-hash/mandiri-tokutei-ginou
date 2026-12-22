@@ -348,6 +348,12 @@ return '<xdr:nvPicPr><xdr:cNvPr id="' + id + '" name="' + name + '"/>'
 + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>';
 }
 var PHOTO_ANCHORS = {
+Tokuty: function (rid, id) {
+return '<xdr:oneCellAnchor><xdr:from><xdr:col>11</xdr:col><xdr:colOff>123000</xdr:colOff>'
++ '<xdr:row>4</xdr:row><xdr:rowOff>220000</xdr:rowOff></xdr:from>'
++ '<xdr:ext cx="1300000" cy="1733000"/>'
++ '<xdr:pic>' + picXml(id, '証明写真', rid, 1300000, 1733000) + '</xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+},
 JPC: function (rid, id) {
 return '<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>6</xdr:col>'
 + '<xdr:colOff>504825</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>9524</xdr:rowOff></xdr:from>'
@@ -486,6 +492,104 @@ fitList(fit, ['H21', 'H30', 'C19', 'C30', 'L47', 'L71'], 'w');
 JPC_HIST.forEach(function (g) { fit['D' + g] = 'sl'; });
 JPC_QUAL.forEach(function (g) { fit['N' + g] = 's'; });
 return fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null, { fit: { '履歴書': fit } });
+}
+
+/* ---------------- Tokuty (特定技能履歴書) ---------------- */
+async function renderTokuty(p, opts) {
+var now = new Date();
+var map = {};
+var kini = p.pekerjaan_kini || {}, b = p.bahasa || {}, ssw = p.ssw || {};
+function tgl(s) {
+var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(bersih(s));
+return m ? m[1] + '年' + (+m[2]) + '月' + (+m[3]) + '日' : bersih(s);
+}
+function yen(s) { var t = bersih(s); return /^[\d.,]+$/.test(t) ? t + '円' : t; }
+function pilih(kamus, v) { var t = bersih(v); return kamus[t] || t; }
+function sisip(ref, v) { if (v !== '' && v !== null && v !== undefined) map[ref] = v; }
+var MATA = { 'Normal': '正常', 'Minus': '近視', 'Plus': '遠視', 'Silinder': '乱視' };
+var jpg = p.cabang === 'jepang' && p.alamat_jp && bersih(p.alamat_jp.alamat);
+var alamat = jpg ? (bersih(p.alamat_jp.kode_pos) ? '〒' + bersih(p.alamat_jp.kode_pos) + ' ' : '') + bersih(p.alamat_jp.alamat) : bersih(p.alamat);
+var anak = p.anak_jumlah === 0 || p.anak_jumlah ? p.anak_jumlah : '';
+
+sisip('L4', now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日現在');
+sisip('D5', bersih(p.katakana));
+sisip('D6', bersih(p.nama).toUpperCase());
+sisip('D8', p.gender === 'Laki-laki' ? '男性' : (p.gender === 'Perempuan' ? '女性' : ''));
+sisip('H8', bersih(p.tanggal_lahir).replace(/-/g, '/'));
+sisip('K8', umurDari(p.tanggal_lahir, now));
+var negara = bersih(p.kewarganegaraan) || 'Indonesia';
+sisip('D10', [negara === 'Indonesia' ? 'インドネシア' : negara, bersih(p.tempat_lahir)].filter(Boolean).join('　'));
+sisip('D13', alamat);
+sisip('K13', bersih(p.telepon_jp));
+sisip('D16', pilih({ 'Menikah': '既婚', 'Belum menikah': '独身', 'Cerai': '離婚' }, p.status_pernikahan));
+sisip('I16', anak);
+if (anak > 0) sisip('L16', /indonesia/i.test(p.anak_posisi || '') ? '母国にいる' : bersih(p.anak_posisi));
+if (bersih(p.tinggi_cm) || bersih(p.berat_kg)) map['B19'] = (bersih(p.tinggi_cm) || '-') + 'cm / ' + (bersih(p.berat_kg) || '-') + 'kg';
+sisip('D19', pilih(MATA, p.penglihatan_kanan));
+sisip('E19', pilih(MATA, p.penglihatan_kiri));
+if (bersih(p.golongan_darah)) map['F19'] = bersih(p.golongan_darah) + '型';
+sisip('H19', p.agama === 'Lainnya' ? 'その他' : agamaJP(p.agama));
+sisip('J19', pilih({ 'Kanan': '右利き', 'Kiri': '左利き' }, p.tangan_dominan));
+sisip('K19', pilih({ 'Ya': '吸う', 'Tidak': '吸わない' }, p.merokok));
+sisip('L19', pilih({ 'Ada': 'あり', 'Tidak ada': 'なし' }, p.tato));
+
+sisip('E45', statusJP(p.status_izin_tinggal));
+sisip('K45', tgl(p.izin_tinggal_berlaku_sampai));
+sisip('K46', /tidak pernah/i.test(p.riwayat_magang || '') ? 'なし' : bersih(p.riwayat_magang));
+var bahasaJp = ['JLPT', 'JFT-Basic', 'JPT'].indexOf(b.jenis) >= 0 ? [b.jenis, bersih(b.level)].filter(Boolean).join(' ') + (bersih(b.skor) ? '（' + bersih(b.skor) + '点）' : '') : '';
+var kual = [];
+if (bahasaJp) kual.push(bahasaJp);
+if (!ssw.belum_punya && bersih(ssw.bidang)) kual.push('特定技能評価試験（' + bidangSSWJP(ssw.bidang) + '）合格');
+if (p.senmonkyuu && p.senmonkyuu.ada && bersih(p.senmonkyuu.bidang)) kual.push('専門級（' + bersih(p.senmonkyuu.bidang) + '）');
+sisip('E47', kual.join('、'));
+sisip('K47', (p.sertifikat_lain || []).map(function (c) { return bersih(c.nama); }).filter(Boolean).join('、'));
+sisip('E49', yen(kini.gaji_kotor));
+sisip('E50', yen(kini.gaji_bersih));
+sisip('K49', /^(tidak|tidak ada|-)$/i.test(bersih(kini.bonus)) ? 'なし' : bersih(kini.bonus));
+
+var peringatan = [];
+var tg1 = bersih(p.total_tg1);
+var th = /(\d+)\s*(tahun|thn|年)/i.exec(tg1), bl = /(\d+)\s*(bulan|bln|ヶ月|か月|ヵ月)/i.exec(tg1);
+if (/^0$|belum/i.test(tg1)) { map['E51'] = '0'; map['G51'] = '0'; map['H51'] = 'ヶ月'; }
+else if (th || bl) { map['E51'] = th ? th[1] : '0'; map['G51'] = bl ? bl[1] : '0'; map['H51'] = 'ヶ月'; }
+else if (tg1) peringatan.push('total masa TG1 "' + tg1 + '" tidak terbaca, isi manual');
+sisip('K51', bersih(kini.jenis));
+sisip('E52', bahasaJp);
+sisip('K52', kini.sudah_resign ? '退社済み' + (bersih(kini.tanggal_resign) ? '（' + tgl(kini.tanggal_resign) + '）' : '') : tgl(kini.tanggal_resign));
+sisip('E53', ['インドネシア語', bersih(p.bahasa_lain)].filter(Boolean).join('、'));
+sisip('K53', tgl(kini.tanggal_mulai));
+
+/* Riwayat: urut waktu; yang tidak muat digabung di baris terakhir. */
+function riwayat(list, slots, nama, isi) {
+var rows = (list || []).filter(function (x) { return bersih(x[nama]); }).sort(function (a, c) { return String(a.mulai).localeCompare(String(c.mulai)); });
+var muat = rows.length <= slots.length ? rows.length : slots.length - 1;
+rows.slice(0, muat).forEach(function (r, i) {
+var n = slots[i], m = parseYM(r.mulai), s = parseYM(r.selesai);
+if (m) { map['D' + n] = m.y; if (m.m) map['E' + n] = m.m; }
+if (s) { map['F' + n] = s.y; if (s.m) map['G' + n] = s.m; } else map['F' + n] = bersih(r.selesai) || '現在';
+map['H' + n] = bersih(r[nama]);
+sisip('L' + n, bersih(r[isi]));
+});
+var sisa = rows.slice(muat);
+if (sisa.length) {
+var n = slots[muat];
+map['H' + n] = sisa.map(function (r) { return bersih(r[nama]) + '（' + (fmtYM(r.mulai) || '?') + '〜' + (fmtYM(r.selesai) || '現在') + '）'; }).join('\n');
+map['L' + n] = sisa.map(function (r) { return bersih(r[isi]); }).join('\n');
+}
+}
+riwayat(p.pendidikan, [23, 25, 27], 'sekolah', 'jurusan');
+riwayat(p.pekerjaan, [32, 34, 36, 38, 40, 42], 'perusahaan', 'posisi');
+
+var fit = fitList({}, ['D6', 'K13', 'B19', 'H19', 'K45', 'K46', 'E52', 'K52', 'K53']);
+fitList(fit, ['D10', 'D13', 'E45', 'E47', 'K47', 'K49', 'K51', 'E53', 'L16'], 'w');
+[23, 25, 27, 32, 34, 36, 38, 40, 42].forEach(function (n) { fit['H' + n] = 'w'; fit['L' + n] = 'w'; });
+var lembar2 = {};
+if (bersih(p.email)) lembar2['I17'] = 'メール: ' + bersih(p.email);
+if (cleanPhone(p.wa)) lembar2['I19'] = 'WhatsApp番号: ' + cleanPhone(p.wa);
+var sheets = { '履歴書': map, '在留カード': lembar2, '保有資格': bahasaJp ? { 'B2': 'JLPT/JFT ' + bahasaJp } : {} };
+var blob = await fillTemplate('Tokuty', sheets, (opts && opts.photo) ? { sheet: '履歴書', kind: 'Tokuty', photo: opts.photo } : null, { fit: { '履歴書': fit } });
+blob.peringatan = peringatan;
+return blob;
 }
 
 /* ---------------- Jinzainesia ---------------- */
@@ -792,6 +896,7 @@ renderJPC: renderJPC,
 renderJinzainesia: renderJinzainesia,
 renderIPPS: renderIPPS,
 renderMHLW: renderMHLW,
+renderTokuty: renderTokuty,
 paketTokuty: paketTokuty,
 _internals: { eduLines: eduLines, jobLines: jobLines, buildQuals: buildQuals, setCells: setCells,
 bersih: bersih, umurDari: umurDari, alamatGenjo: alamatGenjo, cleanPhone: cleanPhone, genderJP: genderJP, susunKibou: susunKibou, susunMotivasi: susunMotivasi}

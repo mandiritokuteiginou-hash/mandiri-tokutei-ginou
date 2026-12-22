@@ -90,6 +90,7 @@
         <button class="btn btn-gold" data-render="JPC">⬇ JPC</button>
         <button class="btn btn-gold" data-render="Jinzainesia">⬇ Jinzainesia</button>
         <button class="btn btn-gold" data-render="MHLW">⬇ MHLW</button>
+        <button class="btn btn-gold" data-render="Tokuty">⬇ Tokuty</button>
       </div>
       <h3>Render CV Format Resmi (PDF)</h3>
       <div class="rowbtns">
@@ -116,6 +117,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="templates.js"></script>
+<script src="tokuty-template.js"></script>
 <script src="render.js"></script>
 <script src="pdf.js"></script>
 <script src="mhlw-print.js"></script>
@@ -260,7 +262,7 @@ function ambilFoto() {
       return null;
     });
 }
-var RENDER_FN = { 'IPPS': CVRender.renderIPPS, 'JPC': CVRender.renderJPC, 'Jinzainesia': CVRender.renderJinzainesia, 'MHLW': CVMhlwXlsx.render };
+var RENDER_FN = { 'IPPS': CVRender.renderIPPS, 'JPC': CVRender.renderJPC, 'Jinzainesia': CVRender.renderJinzainesia, 'MHLW': CVMhlwXlsx.render, 'Tokuty': CVRender.renderTokuty };
 document.querySelectorAll('[data-render]').forEach(function (b) {
   b.addEventListener('click', function () {
     if (!current) return;
@@ -270,7 +272,7 @@ document.querySelectorAll('[data-render]').forEach(function (b) {
       return RENDER_FN[fmt](current.payload, { photo: foto });
     }).then(function (blob) {
       unduhBlob(blob, namaBerkas(fmt, 'xlsx'));
-      $('render-status').textContent = 'Berkas ' + fmt + ' (XLSX) terunduh.';
+      $('render-status').textContent = 'Berkas ' + fmt + ' (XLSX) terunduh.' + (blob.peringatan && blob.peringatan.length ? ' PERIKSA: ' + blob.peringatan.join('; ') + '.' : '');
     }).catch(function (e) { $('render-status').textContent = 'Render ' + fmt + ' gagal: ' + e.message; });
   });
 });
