@@ -125,16 +125,12 @@
 <script>
 var SUPABASE_CFG = { url: 'https://wqasnzrshrxgrfeaxtom.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndxYXNuenJzaHJ4Z3JmZWF4dG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NDQyMDYsImV4cCI6MjExMDMyMDIwNn0.bwxB0EosuETkOncXV26Lh4JpeN_frUPtJBmnURqSdq4' };
 var $ = function (id) { return document.getElementById(id); };
-var adminHash = sessionStorage.getItem('cv_admin_hash') || '';
+sessionStorage.removeItem('cv_admin_hash');
+var adminKode = sessionStorage.getItem('cv_admin_kode') || '';
 var current = null;
 
-function sha256hex(teks) {
-  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(teks)).then(function (buf) {
-    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-  });
-}
 function headers() {
-  return { 'apikey': SUPABASE_CFG.anonKey, 'Authorization': 'Bearer ' + SUPABASE_CFG.anonKey, 'x-admin-code': adminHash, 'Content-Type': 'application/json' };
+  return { 'apikey': SUPABASE_CFG.anonKey, 'Authorization': 'Bearer ' + SUPABASE_CFG.anonKey, 'x-admin-code': adminKode, 'Content-Type': 'application/json' };
 }
 function esc(s) { return String(s == null ? '' : s).replace(/</g, '&lt;'); }
 
@@ -171,7 +167,7 @@ function gambarDaftar() {
     var jst = t.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour12: false });
     return '<tr><td>' + esc(jst) + '</td><td>' + esc(r.receipt_no) + '</td><td><b>' + esc(r.nama) + '</b></td><td>' + (r.cabang === 'jepang' ? 'Di Jepang' : 'Di Indonesia') + '</td><td>' + lencanaJalur(r.payload && r.payload.jalur) + '</td><td>' + esc(r.wa || '') + '</td>'
       + '<td><button class="btn btn-ghost" data-lihat="' + r.id + '">Lihat</button></td></tr>';
-  }).join('') || '<tr><td colspan="7" class="mut">' + (semuaBaris.length ? 'Tidak ada yang cocok dengan pencarian.' : 'Belum ada pengiriman.') + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="mut">' + (semuaBaris.length ? 'Tidak ada yang cocok dengan pencarian.' : 'Belum ada pengiriman, atau kode akses salah.') + '</td></tr>';
   document.querySelectorAll('[data-lihat]').forEach(function (b) {
     b.addEventListener('click', function () { lihatDetail(b.getAttribute('data-lihat')); });
   });
@@ -322,20 +318,19 @@ $('btn-muat').addEventListener('click', muatDaftar);
 $('cari').addEventListener('input', gambarDaftar);
 $('urut').addEventListener('change', gambarDaftar);
 $('btn-keluar').addEventListener('click', function () {
-  sessionStorage.removeItem('cv_admin_hash'); adminHash = '';
+  sessionStorage.removeItem('cv_admin_kode'); adminKode = '';
   $('app').hidden = true; $('login-card').hidden = false;
 });
 $('btn-masuk').addEventListener('click', function () {
   var kode = $('kode').value.trim();
   if (!kode) { $('login-err').textContent = 'Isi kode akses dulu.'; return; }
-  sha256hex(kode).then(function (h) {
-    adminHash = h;
-    sessionStorage.setItem('cv_admin_hash', h);
-    $('login-card').hidden = true; $('app').hidden = false;
-    muatDaftar();
-  });
+  adminKode = kode;
+  sessionStorage.setItem('cv_admin_kode', kode);
+  $('kode').value = '';
+  $('login-card').hidden = true; $('app').hidden = false;
+  muatDaftar();
 });
-if (adminHash) { $('login-card').hidden = true; $('app').hidden = false; muatDaftar(); }
+if (adminKode) { $('login-card').hidden = true; $('app').hidden = false; muatDaftar(); }
 </script>
 </body>
 </html>

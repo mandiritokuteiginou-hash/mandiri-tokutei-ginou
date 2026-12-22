@@ -9,9 +9,9 @@
 -- Model akses:
 --  - Form publik (anon key): INSERT saja ke cv_submissions + INSERT objek ke
 --    bucket cv-documents. Anon TIDAK bisa membaca/menghapus apa pun.
---  - Halaman admin: admin memasukkan kode akses; halaman mengirim SHA-256
---    kode itu sebagai header `x-admin-code`. Policy SELECT/DELETE hanya lolos
---    bila hash header cocok dengan konstanta di fungsi cv_admin_ok().
+--  - Halaman admin: admin memasukkan kode akses; halaman mengirimnya lewat HTTPS
+--    sebagai header `x-admin-code`. Policy SELECT/DELETE hanya lolos bila hash
+--    kode itu cocok dengan yang tersimpan di private.cv_admin.
 --    service_role key TIDAK PERNAH masuk kode frontend.
 -- ============================================================================
 
@@ -35,17 +35,30 @@ create index if not exists cv_submissions_created_idx
 
 alter table public.cv_submissions enable row level security;
 
--- Fungsi pemeriksa kode admin (hash SHA-256 dari kode akses admin CV).
--- Ganti konstanta hash ini bila kode akses diganti.
+-- Kode admin TIDAK disimpan di berkas ini. Database hanya menyimpan hash-nya di
+-- skema `private` (tidak bisa dibaca dari web); header x-admin-code membawa kode
+-- asli dan di-hash di server. Buat / ganti kode: jalankan bagian di bawah ini.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table if not exists private.cv_admin (
+  id        int primary key default 1 check (id = 1),
+  code_hash text not null
+);
+revoke all on private.cv_admin from public, anon, authenticated;
+
 create or replace function public.cv_admin_ok()
 returns boolean
 language sql
 stable
+security definer
+set search_path = ''
 as $$
-  select coalesce(
-    (current_setting('request.headers', true)::json ->> 'x-admin-code'),
-    ''
-  ) = 'f5858ca3d1934eb024249c1d09a4a938d967f6225a0699a639c0efd3a629b412'
+  select exists (
+    select 1 from private.cv_admin
+    where code_hash = encode(sha256(convert_to(coalesce(
+      nullif(current_setting('request.headers', true), '')::json ->> 'x-admin-code', ''), 'UTF8')), 'hex')
+  )
 $$;
 
 drop policy if exists cv_submissions_public_insert on public.cv_submissions;
@@ -89,3 +102,5 @@ create policy cv_documents_admin_delete on storage.objects
   using (bucket_id = 'cv-documents' and public.cv_admin_ok());
 
 commit;
+
+-- Sesudah pemasangan pertama, buat kode admin dengan skrip ganti kode (disimpan di luar situs).
