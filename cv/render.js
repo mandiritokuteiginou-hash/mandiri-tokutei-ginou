@@ -137,14 +137,19 @@ if (bersih(c.nama)) push(c.tahun_lulus, c.bulan_lulus, bersih(c.nama));
 rows.sort(function (a, c) { return ((a.y || 9999) * 100 + (a.m || 0)) - ((c.y || 9999) * 100 + (c.m || 0));});
 return rows;
 }
+function statusJP(s) {
+var t = bersih(s);
+if (/^(ginou ?)?(jisshu|jishu)(sei)?$|^magang$/i.test(t)) return '技能実習';
+return t;
+}
 function susunKibou(p) {
 var kibou = '';
-if (bersih(p.pekerjaan_dicari)) kibou += '希望職種：' + bersih(p.pekerjaan_dicari) + '。';
+if (bersih(p.pekerjaan_dicari)) kibou += '希望職種：' + bidangSSWJP(p.pekerjaan_dicari) + '。';
 kibou += '国籍：インドネシア';
 if (p.cabang === 'indonesia') kibou += '／現在インドネシア在住（インドネシアから応募）';
 else {
 kibou += '／現在日本在住';
-if (bersih(p.status_izin_tinggal)) kibou += '／在留資格：' + bersih(p.status_izin_tinggal);
+if (bersih(p.status_izin_tinggal)) kibou += '／在留資格：' + statusJP(p.status_izin_tinggal);
 if (bersih(p.izin_tinggal_berlaku_sampai)) {
 var t = String(p.izin_tinggal_berlaku_sampai).split('-');
 if (t.length === 3) kibou += '／在留期間：' + t[0] + '年' + (+t[1]) + '月' + (+t[2]) + '日まで';
@@ -711,7 +716,8 @@ renderJinzainesia: renderJinzainesia,
 renderIPPS: renderIPPS,
 renderMHLW: renderMHLW,
 paketTokuty: paketTokuty,
-_internals: { eduLines: eduLines, jobLines: jobLines, buildQuals: buildQuals, setCells: setCells}
+_internals: { eduLines: eduLines, jobLines: jobLines, buildQuals: buildQuals, setCells: setCells,
+bersih: bersih, umurDari: umurDari, alamatGenjo: alamatGenjo, cleanPhone: cleanPhone, genderJP: genderJP, susunKibou: susunKibou, susunMotivasi: susunMotivasi}
 };
 if (typeof module!== 'undefined' && module.exports) module.exports = global.CVRender;
 })(typeof window!== 'undefined'? window: globalThis);

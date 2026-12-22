@@ -118,6 +118,7 @@
 <script src="templates.js"></script>
 <script src="render.js"></script>
 <script src="pdf.js"></script>
+<script src="mhlw-print.js"></script>
 <script>
 var SUPABASE_CFG = { url: 'https://wqasnzrshrxgrfeaxtom.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndxYXNuenJzaHJ4Z3JmZWF4dG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NDQyMDYsImV4cCI6MjExMDMyMDIwNn0.bwxB0EosuETkOncXV26Lh4JpeN_frUPtJBmnURqSdq4' };
 var $ = function (id) { return document.getElementById(id); };
@@ -278,11 +279,14 @@ document.querySelectorAll('[data-render-pdf]').forEach(function (b) {
     var fmt = b.getAttribute('data-render-pdf');
     $('render-status').textContent = 'Menyiapkan PDF ' + fmt + '… (perlu beberapa detik)';
     ambilFoto().then(function (foto) {
-      return RENDER_FN[fmt](current.payload, { photo: foto });
-    }).then(function (xlsxBlob) {
-      return CVPdf.printPdf(xlsxBlob, fmt);
-    }).then(function () {
-      $('render-status').textContent = 'Dialog cetak ' + fmt + ' terbuka — pilih "Simpan sebagai PDF" (nama berkas: ' + namaBerkas(fmt, 'pdf') + '). PDF hasil cetak berlapisan teks (bisa dipilih & dicari).';
+      /* MHLW punya tata letak PDF sendiri; format lain digambar ulang dari XLSX. */
+      if (fmt === 'MHLW') return CVMhlwPdf.printPdf(current.payload, foto);
+      return RENDER_FN[fmt](current.payload, { photo: foto }).then(function (xlsxBlob) {
+        return CVPdf.printPdf(xlsxBlob, fmt);
+      });
+    }).then(function (hasil) {
+      var cek = hasil && hasil.peringatan && hasil.peringatan.length ? ' PERIKSA: ' + hasil.peringatan.join('; ') + '.' : '';
+      $('render-status').textContent = 'Dialog cetak ' + fmt + ' terbuka — pilih "Simpan sebagai PDF" (nama berkas: ' + namaBerkas(fmt, 'pdf') + '). PDF hasil cetak berlapisan teks (bisa dipilih & dicari).' + cek;
     }).catch(function (e) { $('render-status').textContent = 'Render PDF ' + fmt + ' gagal: ' + e.message; });
   });
 });
