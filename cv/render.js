@@ -511,7 +511,7 @@ var jpg = p.cabang === 'jepang' && p.alamat_jp && bersih(p.alamat_jp.alamat);
 var alamat = jpg ? (bersih(p.alamat_jp.kode_pos) ? '〒' + bersih(p.alamat_jp.kode_pos) + ' ' : '') + bersih(p.alamat_jp.alamat) : bersih(p.alamat);
 var anak = p.anak_jumlah === 0 || p.anak_jumlah ? p.anak_jumlah : '';
 
-sisip('L4', now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日現在');
+sisip('K4', now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日現在');
 sisip('D5', bersih(p.katakana));
 sisip('D6', bersih(p.nama).toUpperCase());
 sisip('D8', p.gender === 'Laki-laki' ? '男性' : (p.gender === 'Perempuan' ? '女性' : ''));
