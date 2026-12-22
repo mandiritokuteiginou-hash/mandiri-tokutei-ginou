@@ -3,7 +3,7 @@
 (function (global) {
 'use strict';
 
-var BARIS_HAL1 = 17;
+var BARIS_HAL1 = 16;
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -80,12 +80,12 @@ function susun(p, fotoUrl, sekarang) {
     + '<tr class="lahir"><td colspan="2" class="tengah">' + esc(lahir) + '</td><td>※性別　' + esc(R.genderJP(p.gender)) + '</td></tr>'
     + '</table><div class="foto">' + (fotoUrl ? '<img src="' + esc(fotoUrl) + '" alt="">' : '写真をはる位置<br>縦 36〜40mm<br>横 24〜30mm') + '</div></div>'
     + '<table class="alamat"><colgroup><col style="width:24mm"><col><col style="width:52mm"></colgroup>'
-    + '<tr class="furi"><td>ふりがな</td><td>' + esc(b(p.alamat_jp && p.alamat_jp.furigana)) + '</td><td rowspan="2" class="telp">電話<div>' + esc(telp) + '</div>'
-    + '<div style="font-size:' + ukuran(p.email, 24, 9.5, 7) + 'pt">' + esc(b(p.email)) + '</div></td></tr>'
-    + '<tr class="isi"><td class="label">現住所' + (alamat.charAt(0) === '〒' ? '' : ' 〒') + '</td><td style="font-size:' + ukuran(alamat, 110, 11, 8) + 'pt">' + esc(alamat) + '</td></tr>'
-    + '<tr class="furi"><td>ふりがな</td><td></td><td rowspan="2" class="telp">電話<div>' + esc(telpKontak) + '</div></td></tr>'
+    + '<tr class="furi"><td>ふりがな</td><td>' + esc(b(p.alamat_jp && p.alamat_jp.furigana)) + '</td><td class="telp">電話　' + esc(telp)
+    + '</td></tr>'
+    + '<tr class="isi"><td class="label">現住所' + (alamat.charAt(0) === '〒' ? '' : ' 〒') + '</td><td style="font-size:' + ukuran(alamat, 110, 11, 8) + 'pt">' + esc(alamat) + '</td><td class="telp">E-mail<div style="font-size:' + ukuran(p.email, 24, 9.5, 7) + 'pt">' + esc(b(p.email)) + '</div></td></tr>'
+    + '<tr class="furi"><td>ふりがな</td><td></td><td class="telp">電話　' + esc(telpKontak) + '</td></tr>'
     + '<tr class="isi"><td class="label">連絡先 〒</td><td><div class="catatan">（現住所以外に連絡を希望する場合のみ記入）</div>'
-    + '<div style="font-size:' + ukuran(kontak, 110, 11, 8) + 'pt">' + esc(kontak) + '</div></td></tr></table>'
+    + '<div style="font-size:' + ukuran(kontak, 110, 11, 8) + 'pt">' + esc(kontak) + '</div></td><td class="telp">E-mail</td></tr></table>'
     + tabel('学　歴・職　歴（各別にまとめて書く）', riwayat.slice(0, BARIS_HAL1), BARIS_HAL1)
     + '</section>';
 
@@ -100,6 +100,10 @@ function susun(p, fotoUrl, sekarang) {
 
   return { html: h1 + h2, peringatan: peringatan };
 }
+
+var GARIS = '.identitas table,.alamat,.riwayat,.dua>table,.kotak{border:1.8px solid #000}'
+  + '.furi td{border-bottom:1px dashed #000}.furi+tr td{border-top:1px dashed #000}.furi td.telp{border-bottom:1px solid #000}'
+  + '.riwayat td:first-child{border-right:1px dashed #000}.riwayat td:nth-child(2){border-left:1px dashed #000}';
 
 var CSS = '@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff;color:#000}'
   + '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
@@ -149,5 +153,7 @@ async function printPdf(payload, foto) {
   return { peringatan: hasil.peringatan };
 }
 
-global.CVMhlwPdf = { susun: susun, printPdf: printPdf, CSS: CSS };
+CSS += GARIS;
+
+global.CVMhlwPdf = { barisRiwayat: barisRiwayat, susun: susun, printPdf: printPdf, CSS: CSS };
 })(typeof window !== 'undefined' ? window : globalThis);

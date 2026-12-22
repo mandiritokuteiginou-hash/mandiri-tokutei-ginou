@@ -119,6 +119,7 @@
 <script src="render.js"></script>
 <script src="pdf.js"></script>
 <script src="mhlw-print.js"></script>
+<script src="mhlw-xlsx.js"></script>
 <script>
 var SUPABASE_CFG = { url: 'https://wqasnzrshrxgrfeaxtom.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndxYXNuenJzaHJ4Z3JmZWF4dG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NDQyMDYsImV4cCI6MjExMDMyMDIwNn0.bwxB0EosuETkOncXV26Lh4JpeN_frUPtJBmnURqSdq4' };
 var $ = function (id) { return document.getElementById(id); };
@@ -259,7 +260,7 @@ function ambilFoto() {
       return null;
     });
 }
-var RENDER_FN = { 'IPPS': CVRender.renderIPPS, 'JPC': CVRender.renderJPC, 'Jinzainesia': CVRender.renderJinzainesia, 'MHLW': CVRender.renderMHLW };
+var RENDER_FN = { 'IPPS': CVRender.renderIPPS, 'JPC': CVRender.renderJPC, 'Jinzainesia': CVRender.renderJinzainesia, 'MHLW': CVMhlwXlsx.render };
 document.querySelectorAll('[data-render]').forEach(function (b) {
   b.addEventListener('click', function () {
     if (!current) return;
