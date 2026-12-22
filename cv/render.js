@@ -313,6 +313,20 @@ return '<mergeCells count="' + ((inner.match(/<mergeCell /g) || []).length + mer
 zip.file(sh.path, xml);
 }
 }
+/* Tinggikan baris tertentu supaya label dua baris tidak terpotong. */
+async function setHeights(zip, heights) {
+var names = Object.keys(heights);
+for (var n = 0; n < names.length; n++) {
+var sh = await sheetPath(zip, names[n]);
+var xml = await zip.file(sh.path).async('string');
+Object.keys(heights[names[n]]).forEach(function (row) {
+xml = xml.replace(new RegExp('<row r="' + row + '"(?=[\\s/>])[^>]*?(?=/?>)'), function (tag) {
+return tag.replace(/\s(ht|customHeight)="[^"]*"/g, '') + ' ht="' + heights[names[n]][row] + '" customHeight="1"';
+});
+});
+zip.file(sh.path, xml);
+}
+}
 function fitList(out, refs, mode) { refs.forEach(function (r) { out[r] = mode || 's'; }); return out; }
 
 async function fillTemplate(key, editsBySheet, photoSpec, extra) {
@@ -326,6 +340,7 @@ xml = setCells(xml, editsBySheet[names[i]]);
 zip.file(sh.path, xml);
 }
 if (extra && extra.fit) await fitCells(zip, extra.fit);
+if (extra && extra.heights) await setHeights(zip, extra.heights);
 if (extra && extra.black) await blackenRed(zip);
 if (extra && extra.merge) await addMerges(zip, extra.merge);
 if (photoSpec && photoSpec.photo && photoSpec.photo.data) {
@@ -362,10 +377,10 @@ return '<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>6</xdr:col>'
 + '</xdr:pic><xdr:clientData/></xdr:twoCellAnchor>';
 },
 Jinzainesia: function (rid, id) {
-return '<xdr:oneCellAnchor><xdr:from><xdr:col>7</xdr:col><xdr:colOff>0</xdr:colOff>'
-+ '<xdr:row>2</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>'
-+ '<xdr:ext cx="1333500" cy="2362200"/>'
-+ '<xdr:pic>' + picXml(id, '写真', rid, 1333500, 2362200) + '</xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+return '<xdr:oneCellAnchor><xdr:from><xdr:col>7</xdr:col><xdr:colOff>360000</xdr:colOff>'
++ '<xdr:row>2</xdr:row><xdr:rowOff>45000</xdr:rowOff></xdr:from>'
++ '<xdr:ext cx="1650000" cy="2244000"/>'
++ '<xdr:pic>' + picXml(id, '写真', rid, 1650000, 2244000) + '</xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
 },
 IPPS: function (rid, id) {
 return '<xdr:oneCellAnchor><xdr:from><xdr:col>5</xdr:col><xdr:colOff>228600</xdr:colOff>'
@@ -491,7 +506,8 @@ var fit = fitList({}, ['E3', 'C9', 'C16', 'I16', 'I25']);
 fitList(fit, ['H21', 'H30', 'C19', 'C30', 'L47', 'L71'], 'w');
 JPC_HIST.forEach(function (g) { fit['D' + g] = 'sl'; });
 JPC_QUAL.forEach(function (g) { fit['N' + g] = 's'; });
-return fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null, { fit: { '履歴書': fit } });
+['H21', 'H30'].forEach(function (k) { if (map[k] && map[k].length > 24) { map[k] = map[k].replace('@', '\n@'); fit[k] = 'w'; } });
+return fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null, { fit: { '履歴書': fit }, heights: { '履歴書': { 72: 12.5, 73: 12.5 } } });
 }
 
 /* ---------------- Tokuty (特定技能履歴書) ---------------- */
@@ -676,8 +692,8 @@ var mot2 = susunMotivasi(p);
 if (mot2) map['A48'] = mot2;
 var sheets = {}; sheets['Sheet1'] = map;
 var fit = fitList({}, ['C6', 'C10', 'G10', 'A15', 'A16', 'A17', 'A20', 'A22', 'A26', 'A28', 'A30', 'E21', 'E23', 'E27', 'E29', 'E31']);
-fitList(fit, ['B4', 'A48'], 'w');
-return fillTemplate('JINZAINESIA', sheets, (opts && opts.photo)? { sheet: 'Sheet1', kind: 'Jinzainesia', photo: opts.photo}: null, { fit: { 'Sheet1': fit }, black: true });
+fitList(fit, ['B4', 'A48', 'F8'], 'w');
+return fillTemplate('JINZAINESIA', sheets, (opts && opts.photo)? { sheet: 'Sheet1', kind: 'Jinzainesia', photo: opts.photo}: null, { fit: { 'Sheet1': fit }, black: true, heights: { 'Sheet1': { 5: 22, 7: 22, 9: 22, 12: 22 } } });
 }
 
 /* ---------------- IPPS ---------------- */
