@@ -285,7 +285,9 @@ document.querySelectorAll('[data-render-pdf]').forEach(function (b) {
       /* MHLW punya tata letak PDF sendiri; format lain digambar ulang dari XLSX. */
       if (fmt === 'MHLW') return CVMhlwPdf.printPdf(current.payload, foto);
       return RENDER_FN[fmt](current.payload, { photo: foto }).then(function (xlsxBlob) {
-        return CVPdf.printPdf(xlsxBlob, fmt);
+        return Promise.resolve(CVPdf.printPdf(xlsxBlob, fmt)).then(function (x) {
+          return { peringatan: (xlsxBlob.peringatan || []).concat((x && x.peringatan) || []) };
+        });
       });
     }).then(function (hasil) {
       var cek = hasil && hasil.peringatan && hasil.peringatan.length ? ' PERIKSA: ' + hasil.peringatan.join('; ') + '.' : '';

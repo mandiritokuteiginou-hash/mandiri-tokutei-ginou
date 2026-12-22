@@ -468,6 +468,16 @@ return true;
 /* ---------------- JPC ---------------- */
 var JPC_HIST = []; for (var gi = 0; gi < 16; gi++) JPC_HIST.push(38 + 3 * gi);
 var JPC_QUAL = [25, 28, 31, 34, 37, 40];
+var JPC_LANJUT = [5, 8, 11, 14, 16, 19]; /* baris 学歴・職歴 di halaman 2 */
+/* Isi yang melebihi jumlah baris digabung di baris terakhir — tidak pernah dibuang. */
+function padatkan(rows, n) {
+if (rows.length <= n) return rows;
+var sisa = rows.slice(n - 1), akhir = {};
+for (var k in sisa[0]) akhir[k] = sisa[0][k];
+akhir.text = sisa.map(function (x) { return x.text; }).join('／');
+akhir.gabung = sisa.length;
+return rows.slice(0, n - 1).concat([akhir]);
+}
 async function renderJPC(p, opts) {
 var now = new Date();
 var map = {};
@@ -492,13 +502,19 @@ var elines = eduLines(p.pendidikan), jlines = (p.pekerjaan && p.pekerjaan.length
 var seq = elines.map(function (l) { return { ym: l.ym, text: l.text};});
 seq.push({ ym: null, text: '職歴'});
 jlines.forEach(function (l) { seq.push(l);});
-seq.slice(0, 16).forEach(function (l, i) {
-var g = JPC_HIST[i];
-if (l.ym) { map['B' + g] = l.ym.y; if (l.ym.m) map['C' + g] = l.ym.m;}
-map['D' + g] = l.text;
+var peringatan = [];
+JPC_LANJUT.forEach(function (g) { map['L' + g] = ''; map['M' + g] = ''; map['N' + g] = '';});
+var isiRiwayat = padatkan(seq, JPC_HIST.length + JPC_LANJUT.length);
+isiRiwayat.forEach(function (l, i) {
+var hal1 = i < JPC_HIST.length, g = hal1 ? JPC_HIST[i] : JPC_LANJUT[i - JPC_HIST.length];
+if (l.ym) { map[(hal1 ? 'B' : 'L') + g] = l.ym.y; if (l.ym.m) map[(hal1 ? 'C' : 'M') + g] = l.ym.m;}
+map[(hal1 ? 'D' : 'N') + g] = l.text;
 });
+if (seq.length > isiRiwayat.length) peringatan.push('riwayat terlalu panjang, sebagian digabung di satu baris');
 JPC_QUAL.forEach(function (g) { map['L' + g] = ''; map['M' + g] = ''; map['N' + g] = '';});
-buildQuals(p, 'jpc').slice(0, 6).forEach(function (q, i) {
+var kual = buildQuals(p, 'jpc');
+if (kual.length > 6) peringatan.push('sertifikat lebih dari 6, sisanya digabung di baris terakhir');
+padatkan(kual, 6).forEach(function (q, i) {
 var g = JPC_QUAL[i];
 if (q.y) map['L' + g] = q.y;
 if (q.m) map['M' + g] = q.m;
@@ -512,8 +528,13 @@ var fit = fitList({}, ['E3', 'C9', 'C16', 'I16', 'I25']);
 fitList(fit, ['H21', 'H30', 'C19', 'C30', 'L47', 'L71'], 'w');
 JPC_HIST.forEach(function (g) { fit['D' + g] = 'sl'; });
 JPC_QUAL.forEach(function (g) { fit['N' + g] = 's'; });
+JPC_LANJUT.forEach(function (g) { fit['N' + g] = 'sl'; });
+JPC_HIST.concat(JPC_LANJUT).forEach(function (g, i) { var k = (i < JPC_HIST.length ? 'D' : 'N') + g; if (String(map[k] || '').indexOf('\n') >= 0) fit[k] = 'w'; });
+JPC_QUAL.forEach(function (g) { if (String(map['N' + g] || '').indexOf('\n') >= 0) fit['N' + g] = 'w'; });
 ['H21', 'H30'].forEach(function (k) { if (map[k] && map[k].length > 24) { map[k] = map[k].replace('@', '\n@'); fit[k] = 'w'; } });
-return fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null, { fit: { '履歴書': fit }, unmerge: { '履歴書': ['L71:R73', 'L74:R76'] }, merge: { '履歴書': ['L71:R76'] } });
+var blob = await fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null, { fit: { '履歴書': fit }, unmerge: { '履歴書': ['L71:R73', 'L74:R76'] }, merge: { '履歴書': ['L71:R76'] } });
+blob.peringatan = peringatan;
+return blob;
 }
 
 /* ---------------- Tokuty (特定技能履歴書) ---------------- */
@@ -594,6 +615,7 @@ sisip('L' + n, bersih(r[isi]));
 });
 var sisa = rows.slice(muat);
 if (sisa.length) {
+peringatan.push((nama === 'sekolah' ? 'riwayat sekolah' : 'riwayat kerja') + ' panjang, ' + sisa.length + ' entri digabung di baris terakhir');
 var n = slots[muat];
 map['H' + n] = sisa.map(function (r) { return bersih(r[nama]) + '（' + (fmtYM(r.mulai) || '?') + '〜' + (fmtYM(r.selesai) || '現在') + '）'; }).join('\n');
 map['L' + n] = sisa.map(function (r) { return bersih(r[isi]); }).join('\n');
@@ -635,20 +657,40 @@ var b = p.bahasa || {};
 map['C11'] = (['JLPT', 'JFT-Basic', 'JPT'].indexOf(b.jenis) >= 0)? 'インドネシア語、日本語': 'インドネシア語';
 map['G11'] = 'インドネシア';
 for (var r = 15; r <= 17; r++) { map['A' + r] = ''; map['G' + r] = ''; map['I' + r] = '';}
-(p.pendidikan || []).slice(0, 3).forEach(function (e, i) {
-var r = 15 + i;
-map['A' + r] = bersih(e.sekolah) + (bersih(e.jurusan)? '（' + bersih(e.jurusan) + '）': '');
+var peringatan = [], tinggi = { 5: 22, 7: 22, 9: 22, 12: 22 }, bungkus = [];
+function barisTeks(s, lebar) { return String(s || '').split('\n').reduce(function (n, l) { return n + Math.max(1, Math.ceil(l.length / lebar)); }, 0); }
+function urutMulai(list) { return list.slice().sort(function (x, y) { return String(x.mulai || '').localeCompare(String(y.mulai || '')); }); }
+function periode(x) { return '（' + (fmtYM(x.mulai) || '?') + '〜' + (fmtYM(x.selesai) || '現在') + '）'; }
+var sekolah = urutMulai((p.pendidikan || []).filter(function (e) { return bersih(e.sekolah); }));
+function namaSekolah(e) { return bersih(e.sekolah) + (bersih(e.jurusan)? '（' + bersih(e.jurusan) + '）': ''); }
+var lama = sekolah.length > 3 ? sekolah.slice(0, sekolah.length - 2) : [];
+if (lama.length) {
+map['A15'] = lama.map(function (e) { return namaSekolah(e) + periode(e); }).join('\n');
+tinggi[15] = 14 * barisTeks(map['A15'], 48) + 6; bungkus.push('A15');
+peringatan.push('sekolah lebih dari 3, yang lama digabung di baris pertama');
+}
+sekolah.slice(lama.length).forEach(function (e, i) {
+var r = 15 + i + (lama.length ? 1 : 0);
+map['A' + r] = namaSekolah(e);
 if (e.mulai) map['G' + r] = fmtYM(e.mulai);
 if (e.selesai) map['I' + r] = fmtYM(e.selesai);
 });
 var ln = (p.pekerjaan || []).filter(function (j) { return j.tempat === 'Jepang';});
 var idn = (p.pekerjaan || []).filter(function (j) { return j.tempat!== 'Jepang';});
-/* baris templat: luar negeri 2 (20, 22), Indonesia 3 (26, 28, 30); bila lebih, ambil yang terbaru */
-function terbaru(list, n) { return list.slice().sort(function (x, y) { return String(x.mulai || '').localeCompare(String(y.mulai || '')); }).slice(-n); }
+/* baris templat: luar negeri 2 (20, 22), Indonesia 3 (26, 28, 30); bila lebih, yang lama digabung */
+function terbaru(list, n) {
+var s = urutMulai(list.filter(function (j) { return bersih(j.perusahaan); }));
+if (s.length <= n) return s;
+var lm = s.slice(0, s.length - n + 1);
+peringatan.push('riwayat kerja lebih dari baris yang tersedia, yang lama digabung');
+return [{ perusahaan: lm.map(function (j) { return bersih(j.perusahaan) + periode(j); }).join('\n'),
+posisi: lm.map(function (j) { return bersih(j.posisi); }).filter(Boolean).join('／'), mulai: '', selesai: '', gabung: lm.length }].concat(s.slice(lm.length));
+}
 [20, 22].forEach(function (r) { ['A', 'G', 'I'].forEach(function (c) { map[c + r] = ''; }); map['E' + r] = ''; map['E' + (r + 1)] = ''; });
 [26, 28, 30].forEach(function (r) { ['A', 'G', 'I'].forEach(function (c) { map[c + r] = ''; }); map['E' + r] = ''; map['E' + (r + 1)] = ''; });
 terbaru(ln, 2).forEach(function (j, i) {
 var r = 20 + 2 * i;
+if (j.gabung) { var perlu = 17 * barisTeks(j.perusahaan, 44) + 6; tinggi[r + 1] = Math.max(16, 17 * barisTeks('分野：' + j.posisi, 20) + 6, perlu / 2); tinggi[r] = Math.max(16, perlu - tinggi[r + 1]); bungkus.push('A' + r, 'E' + (r + 1)); }
 map['A' + r] = bersih(j.perusahaan);
 map['E' + r] = '国：日本';
 map['E' + (r + 1)] = '分野：' + bersih(j.posisi);
@@ -657,6 +699,7 @@ if (j.selesai) map['I' + r] = fmtYM(j.selesai);
 });
 terbaru(idn, 3).forEach(function (j, i) {
 var r = 26 + 2 * i;
+if (j.gabung) { var perlu = 17 * barisTeks(j.perusahaan, 44) + 6; tinggi[r + 1] = Math.max(16, 17 * barisTeks('分野：' + j.posisi, 20) + 6, perlu / 2); tinggi[r] = Math.max(16, perlu - tinggi[r + 1]); bungkus.push('A' + r, 'E' + (r + 1)); }
 map['A' + r] = bersih(j.perusahaan);
 map['E' + r] = '分野：';
 map['E' + (r + 1)] = '内容：' + bersih(j.posisi);
@@ -686,11 +729,20 @@ map['I46'] = p.merokok === 'Ya'? '有': (p.merokok === 'Tidak'? '無': '');
 /* Susunan keluarga — tabel baris 34..35 (peta render_cv_jinzainesia.py):
 * A=nama, E=hubungan, G=usia+歳, H=pekerjaan (+同居/別居 bila diisi) */
 for (var fr = 34; fr <= 35; fr++) { map['A' + fr] = ''; map['E' + fr] = ''; map['H' + fr] = '';}
-(p.keluarga || []).slice(0, 2).forEach(function (k, i) {
+var kel = (p.keluarga || []).filter(function (k) { return bersih(k.nama) || bersih(k.hubungan); });
+if (kel.length > 2) {
+var sisaKel = kel.slice(1), gab = {};
+['nama', 'hubungan', 'usia', 'pekerjaan'].forEach(function (f) { gab[f] = sisaKel.map(function (k) { return bersih(k[f]) || '—'; }).join('\n'); });
+gab.gabung = sisaKel.length;
+kel = [kel[0], gab];
+peringatan.push('keluarga lebih dari 2 orang, sisanya digabung di baris kedua');
+}
+kel.forEach(function (k, i) {
 var r = 34 + i;
 map['A' + r] = bersih(k.nama);
 map['E' + r] = bersih(k.hubungan);
-if (bersih(k.usia)) map['G' + r] = bersih(k.usia) + '歳';
+if (bersih(k.usia)) map['G' + r] = bersih(k.usia).split('\n').map(function (u) { return u === '—' ? u : u + '歳'; }).join('\n');
+if (k.gabung) { tinggi[r] = 17 * k.gabung + 6; bungkus.push('A' + r, 'E' + r, 'G' + r, 'H' + r); }
 var pk = bersih(k.pekerjaan), tg = bersih(k.tinggal_bersama);
 map['H' + r] = pk + (tg? ((pk? '': '') + '（' + ((tg === 'Tinggal bersama' || tg === 'Ya')? '同居': '別居') + '）'): '');
 });
@@ -699,7 +751,12 @@ if (mot2) map['A48'] = mot2;
 var sheets = {}; sheets['Sheet1'] = map;
 var fit = fitList({}, ['C6', 'C10', 'G10', 'A15', 'A16', 'A17', 'A20', 'A22', 'A26', 'A28', 'A30', 'E21', 'E23', 'E27', 'E29', 'E31']);
 fitList(fit, ['B4', 'A48', 'F8'], 'w');
-return fillTemplate('JINZAINESIA', sheets, (opts && opts.photo)? { sheet: 'Sheet1', kind: 'Jinzainesia', photo: opts.photo}: null, { fit: { 'Sheet1': fit }, black: true, heights: { 'Sheet1': { 5: 22, 7: 22, 9: 22, 12: 22 } } });
+fitList(fit, bungkus, 'w');
+var tanpaKolom = (p.sertifikat_lain || []).map(function (c) { return bersih(c.nama); }).filter(function (n) { return n && n !== bersih((simLain[0] || {}).nama); });
+if (tanpaKolom.length) peringatan.push(tanpaKolom.length + ' sertifikat lain tidak tercetak (format Jinzainesia tidak punya kolomnya)');
+var blob = await fillTemplate('JINZAINESIA', sheets, (opts && opts.photo)? { sheet: 'Sheet1', kind: 'Jinzainesia', photo: opts.photo}: null, { fit: { 'Sheet1': fit }, black: true, heights: { 'Sheet1': tinggi } });
+blob.peringatan = peringatan.filter(function (x, n) { return peringatan.indexOf(x) === n; });
+return blob;
 }
 
 /* ---------------- IPPS ---------------- */
@@ -728,26 +785,40 @@ map['F11'] = '電話' + cleanPhone(p.wa);
 if (bersih(p.alamat)) map['A13'] = bersih(p.alamat);
 /* 職歴 baris 4..11 (I=tahun, J=bulan, K=teks) */
 var jl = (p.pekerjaan && p.pekerjaan.length)? jobLines(p.pekerjaan): [{ ym: null, text: '職歴なし'}];
-jl.slice(0, 8).forEach(function (l, i) {
-var r = 4 + i;
+var peringatan = [];
+if (jl.length > 7) {
+/* satu baris per pekerjaan supaya semuanya muat */
+jl = (p.pekerjaan || []).filter(function (j) { return bersih(j.perusahaan); })
+.sort(function (x, y) { return String(x.mulai || '').localeCompare(String(y.mulai || '')); })
+.map(function (j) {
+var s = parseYM(j.selesai), pos = bersih(j.posisi);
+return { ym: parseYM(j.mulai), text: bersih(j.perusahaan) + (pos ? '（' + pos + '）' : '') + (s ? '　〜' + fmtYM(j.selesai) + '退社' : '　現在に至る') };
+});
+peringatan.push('riwayat kerja panjang, diringkas satu baris per pekerjaan' + (jl.length > 7 ? ' dan sisanya digabung' : ''));
+}
+padatkan(jl, 7).forEach(function (l, i) {
+var r = [4, 5, 6, 7, 8, 10, 11][i];
 if (l.ym) { map['I' + r] = String(l.ym.y); if (l.ym.m) map['J' + r] = String(l.ym.m);}
 map['K' + r] = l.text;
 });
 /* 免許・資格 baris 14..19 (baris 12–13 = header tergabung) */
-buildQuals(p, 'ipps').slice(0, 6).forEach(function (q, i) {
+var kual = buildQuals(p, 'ipps');
+if (kual.length > 6) peringatan.push('sertifikat lebih dari 6, sisanya digabung di baris terakhir');
+padatkan(kual, 6).forEach(function (q, i) {
 var r = 14 + i;
 if (q.y) map['I' + r] = String(q.y);
 if (q.m) map['J' + r] = String(q.m);
 map['K' + r] = q.text;
 });
 /* 学歴 baris 16..19 (A=tahun, B=bulan, C=teks) */
-eduLines(p.pendidikan).slice(0, 4).forEach(function (l, i) {
+padatkan(eduLines(p.pendidikan), 19).forEach(function (l, i) { /* baris 16..34 */
 var r = 16 + i;
 if (l.ym) { map['A' + r] = String(l.ym.y); if (l.ym.m) map['B' + r] = String(l.ym.m);}
 map['C' + r] = l.text;
 });
 var mot = susunMotivasi(p);
 if (mot) map['I21'] = mot;
+if (mot && mot.length > 220) peringatan.push('motivasi panjang, cek kotak 志望の動機 tidak terpotong');
 if (p.anak_jumlah!== '' && p.anak_jumlah!== null && p.anak_jumlah!== undefined) map['L23'] = String(p.anak_jumlah) + ' 人';
 map['L25'] = p.status_pernikahan === 'Menikah'? '有': '無';
 map['M25'] = (p.status_pernikahan === 'Menikah' && parseInt(p.anak_jumlah || '0', 10) > 0)? '有': '無';
@@ -774,7 +845,12 @@ if (Object.keys(qa).length) sheets['以下の問題を回答してください�
 var fit = fitList({}, ['A2', 'B3', 'B4', 'B7', 'F7', 'F9', 'F11']);
 fitList(fit, ['A9', 'A13', 'I21', 'I29'], 'w');
 for (var k = 4; k <= 19; k++) { fit['K' + k] = 's'; fit['C' + k] = 's'; }
-return fillTemplate('IPPS', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'IPPS', photo: opts.photo}: null, { fit: { '履歴書': fit }, black: true, merge: { '履歴書': ['C2:E2', 'A8:E8', 'A12:E12'] } });
+var fitI = { '履歴書': fit };
+for (var c = 16; c <= 34; c++) fit['C' + c] = 's';
+['K4','K5','K6','K7','K8','K10','K11','K14','K15','K16','K17','K18','K19'].forEach(function (k) { if (String(map[k] || '').indexOf('\n') >= 0) fit[k] = 'w'; });
+var blob = await fillTemplate('IPPS', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'IPPS', photo: opts.photo}: null, { fit: { '履歴書': fit }, black: true, merge: { '履歴書': ['C2:E2', 'A8:E8', 'A12:E12'] } });
+blob.peringatan = peringatan;
+return blob;
 }
 function sisaTG1(total) {
 var m = String(total).match(/(\d+)\s*(?:年|tahun)(?:\s*(\d+)\s*(?:ヶ月|bulan))?/);

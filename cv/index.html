@@ -264,8 +264,9 @@
       <label>Alasan pindah kerja <span class="bdg" data-wj="W" data-wi="O"></span></label>
       <textarea id="f-alasan_pindah" placeholder="Contoh: kontrak selesai / ingin bidang yang sesuai sertifikat"></textarea>
     </div>
-    <label>Motivasi melamar <span class="bdg b-o">Opsional</span><span class="hint">Bahasa Jepang bila bisa; Bahasa Indonesia juga boleh — tim kami yang menerjemahkan.</span></label>
-    <textarea id="f-motivasi" placeholder="Tulis motivasi Anda bekerja di Jepang…"></textarea>
+    <label>Motivasi melamar <span class="bdg b-o">Opsional</span><span class="hint">Bahasa Jepang bila bisa; Bahasa Indonesia juga boleh — tim kami yang menerjemahkan. Maksimal 200 karakter supaya muat di CV.</span></label>
+    <textarea id="f-motivasi" maxlength="200" aria-describedby="hitung-motivasi" placeholder="Tulis motivasi Anda bekerja di Jepang…"></textarea>
+    <span class="hint" id="hitung-motivasi" style="display:block;text-align:right;font-size:12.5px;color:var(--mut)">0 / 200</span>
   </section>
 
   <!-- BAGIAN 8: DOKUMEN -->
@@ -435,6 +436,7 @@ function jalurChanged() {
 document.querySelectorAll('input[name="jalur"]').forEach(function (r) { r.addEventListener('change', jalurChanged); });
 $('f-ssw-belum').addEventListener('change', terapkanSswBelum);
 $('f-riwayat_magang').addEventListener('input', terapkanCabang);
+$('f-motivasi').addEventListener('input', function () { $('hitung-motivasi').textContent = this.value.length + ' / 200'; });
 $('f-riwayat_magang').addEventListener('change', terapkanCabang);
 
 /* level bahasa tergantung jenis */
