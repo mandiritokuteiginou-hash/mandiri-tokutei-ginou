@@ -466,6 +466,7 @@ function buildPages(model, styles, drawings, cfg) {
           if (!w || !h) continue;
           var hasStyle = cell && cell.s !== null && cell.s !== 0;
           var val = cell ? fmtValue(cell, styles) : '';
+          val = String(val).replace(/\r\n?|&#13;\n?|&#10;/g, '\n');
           if (!val && !hasStyle && !mgc) continue;
           var cs = cell ? cellCss(cell, styles, s) : { css: '', wrap: false };
           var x = (cumX[c] - cumX[rg[0]]) * s, y = (cumY[r] - cumY[rr.r1]) * s;
@@ -476,6 +477,14 @@ function buildPages(model, styles, drawings, cfg) {
             for (gi = 0; gi < String(val).length; gi++) em += String(val).charCodeAt(gi) > 0x2E7F ? 1 : 0.6;
             var muat = (w * s - 6) / em;
             if (muat < cs.px) fitCss = 'font-size:' + muat + 'px;';
+          }
+/* label banyak baris di sel pendek (Jinzainesia): kecilkan huruf sampai tinggi muat */
+          if (val && (cs.wrap || String(val).indexOf('\n') >= 0)) {
+            var px = cs.px, baris = estLines(val, px, w * s);
+            /* kata latin terpanjang juga harus muat selebar sel, jangan terpotong di tengah */
+            var kata = Math.max.apply(null, String(val).split(/[\s\u2E80-\uFFFF]+/).map(function (k) { return k.length; }));
+            while (px > 5 && (baris * px * 1.15 > h * s - 1 || kata * px * 0.62 > w * s - 4)) { px -= 0.5; baris = estLines(val, px, w * s); }
+            if (px < cs.px) fitCss = 'font-size:' + px + 'px;';
           }
           html += '<div style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + (w * s) + 'px;height:' + (h * s) + 'px;'
             + 'box-sizing:border-box;padding:0 2px;overflow:hidden;display:flex;' + cs.css + fitCss + '">'
@@ -489,7 +498,16 @@ function buildPages(model, styles, drawings, cfg) {
         if (d.x + d.w < cumX[rg[0]] || d.x > cumX[rg[1] + 1]) return;
         if (d.y + d.h < cumY[rr.r1] || d.y > cumY[rr.r2 + 1]) return;
         if (d.type === 'pic' && d.url) {
-          html += '<img src="' + d.url + '" style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + (d.w * s) + 'px;height:' + (d.h * s) + 'px;object-fit:fill;">';
+          var dw = d.w, dh = d.h;
+          /* foto yang berjangkar di awal kotak gabung tidak boleh keluar dari kotaknya */
+          model.merges.forEach(function (g) {
+            if (Math.abs(cumX[g.c1] - d.x) > 2 || Math.abs(cumY[g.r1] - d.y) > 20) return;
+            var bw = cumX[g.c2 + 1] - cumX[g.c1], bh = cumY[g.r2 + 1] - cumY[g.r1];
+            var k = Math.min(1, (bw - 4) / d.w, (bh - 4) / d.h);
+            dw = d.w * k; dh = d.h * k;
+            x = (cumX[g.c1] - cumX[rg[0]] + (bw - dw) / 2) * s; y = (cumY[g.r1] - cumY[rr.r1] + (bh - dh) / 2) * s;
+          });
+          html += '<img src="' + d.url + '" style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + (dw * s) + 'px;height:' + (dh * s) + 'px;object-fit:fill;">';
         } else if (d.type === 'sp') {
           html += '<div style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + (d.w * s) + 'px;height:' + (d.h * s) + 'px;box-sizing:border-box;'
             + (d.lnColor ? 'border:' + Math.max(1, d.lnW * s) + 'px solid ' + d.lnColor + ';' : '')
