@@ -257,8 +257,37 @@ sheets.push({ name: sm[1], path: target});
 for (var i = 0; i < sheets.length; i++) if (sheets[i].name === wantName) return sheets[i];
 return sheets[0];
 }
+/* Nama panjang dibuat beberapa baris, bukan dikecilkan sampai tak terbaca.
+ * Hasil: 's' (muat satu baris) atau 'wN' (bungkus baris dengan huruf N pt). lebar = lebar kolom Excel, tinggi = pt. */
+function lebarEm(t) {
+var n = 0;
+for (var i = 0; i < t.length; i++) n += t.charCodeAt(i) > 0x2E7F ? 1 : (/[A-ZMWmw]/.test(t[i]) ? 0.68 : 0.52);
+return n;
+}
+function jumlahBaris(t, kap) {
+var baris = 0;
+String(t || '').split('\n').forEach(function (par) {
+var isi = 0; baris++;
+(par.match(/[\u2E80-\uFFFF]|[^\s\u2E80-\uFFFF]+\s*|\s+/g) || []).forEach(function (kata) {
+var w = lebarEm(kata);
+if (isi && isi + lebarEm(kata.replace(/\s+$/, '')) > kap) { baris++; isi = 0; }
+isi += w;
+});
+});
+return baris;
+}
+function banyakBaris(t, lebar, tinggi) {
+t = String(t || '');
+var ukuran = [11, 10, 9, 8, 7];
+for (var i = 0; i < ukuran.length; i++) {
+var u = ukuran[i], n = jumlahBaris(t, (lebar * 5.25 - 6) / u * 0.94);
+if (n === 1) return u === 11 ? 's' : 'w' + u;
+if (n * u * 1.2 <= tinggi) return 'w' + u;
+}
+return 's';
+}
 /* Perapian sel templat mitra tanpa mengubah susunannya: fit = { sheet: { sel: 's'|'sl'|'w' } }
-* s = kecilkan agar muat, sl = sama + rata kiri, w = bungkus baris. */
+* s = kecilkan agar muat, sl = sama + rata kiri, w = bungkus baris, wN = bungkus dengan huruf N pt. */
 async function fitCells(zip, fit) {
 var file = zip.file('xl/styles.xml');
 var styles = await file.async('string');
@@ -266,16 +295,30 @@ var blk = /<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/.exec(styles);
 if (!blk) return;
 var xfs = blk[1].match(/<xf\b[^>]*?\/>|<xf\b[^>]*?>[\s\S]*?<\/xf>/g);
 var made = {};
+var blkF = /<fonts[^>]*>([\s\S]*?)<\/fonts>/.exec(styles);
+var fonts = blkF[1].match(/<font\b[^>]*?\/>|<font\b[^>]*?>[\s\S]*?<\/font>/g), fontBaru = {};
+function fontUkuran(id, u) {
+if (fontBaru[id + ':' + u] !== undefined) return fontBaru[id + ':' + u];
+var f = fonts[id] || fonts[0];
+f = /<sz\b[^>]*>/.test(f) ? f.replace(/<sz\b[^>]*>/, '<sz val="' + u + '"/>') : f.replace(/^<font\b[^>]*?>/, '$&<sz val="' + u + '"/>');
+fonts.push(f);
+return (fontBaru[id + ':' + u] = fonts.length - 1);
+}
 function variant(i, mode) {
 var key = i + mode;
 if (made[key] !== undefined) return made[key];
 var xf = xfs[i] || xfs[0];
 var al = (/<alignment\b([^>]*?)\/>/.exec(xf) || [0, ''])[1];
 al = al.replace(/\s(shrinkToFit|wrapText)="[^"]*"/g, '');
+if (/^w\d+$/.test(mode)) al = al.replace(/\s(horizontal|indent)="[^"]*"/g, '') + ' horizontal="left"';
 if (mode === 'sl') al = al.replace(/\s(horizontal|indent)="[^"]*"/g, '') + ' horizontal="left"';
-al += mode === 'w' ? ' wrapText="1"' : ' shrinkToFit="1"';
+al += mode.charAt(0) === 'w' ? ' wrapText="1"' : ' shrinkToFit="1"';
 var open = /^<xf\b[^>]*?(?=\/?>)/.exec(xf)[0].replace(/\sapplyAlignment="[^"]*"/, '');
 var prot = (/<protection\b[^>]*\/>/.exec(xf) || [''])[0];
+if (/^w\d+$/.test(mode)) {
+var fid = +((/\sfontId="(\d+)"/.exec(open) || [0, 0])[1]), baru = fontUkuran(fid, +mode.slice(1));
+open = open.replace(/\s(fontId|applyFont)="[^"]*"/g, '') + ' fontId="' + baru + '" applyFont="1"';
+}
 xfs.push(open + ' applyAlignment="1"><alignment' + al + '/>' + prot + '</xf>');
 return (made[key] = xfs.length - 1);
 }
@@ -292,6 +335,7 @@ return '<c r="' + ref + '"' + (m ? a.replace(/\ss="\d+"/, ' s="' + id + '"') : '
 zip.file(sh.path, xml);
 }
 styles = styles.replace(blk[0], function () { return '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>'; });
+styles = styles.replace(blkF[0], function () { return blkF[0].replace(/\scount="\d+"/, ' count="' + fonts.length + '"').replace(blkF[1], function () { return fonts.join(''); }); });
 zip.file('xl/styles.xml', styles);
 }
 /* Teks isian templat mitra berwarna merah (penanda bagi pengisi) — dicetak hitam. */
@@ -531,6 +575,10 @@ JPC_QUAL.forEach(function (g) { fit['N' + g] = 's'; });
 JPC_LANJUT.forEach(function (g) { fit['N' + g] = 'sl'; });
 JPC_HIST.concat(JPC_LANJUT).forEach(function (g, i) { var k = (i < JPC_HIST.length ? 'D' : 'N') + g; if (String(map[k] || '').indexOf('\n') >= 0) fit[k] = 'w'; });
 JPC_QUAL.forEach(function (g) { if (String(map['N' + g] || '').indexOf('\n') >= 0) fit['N' + g] = 'w'; });
+/* kotak riwayat = 3 baris templat (±30 pt), lebar ±81 */
+JPC_HIST.forEach(function (g) { var m = banyakBaris(map['D' + g], 81, 29.8); if (m !== 's') fit['D' + g] = m; });
+JPC_LANJUT.forEach(function (g) { var m = banyakBaris(map['N' + g], 80, 29.8); if (m !== 's') fit['N' + g] = m; });
+JPC_QUAL.forEach(function (g) { var m = banyakBaris(map['N' + g], 80, 29.8); if (m !== 's') fit['N' + g] = m; });
 ['H21', 'H30'].forEach(function (k) { if (map[k] && map[k].length > 24) { map[k] = map[k].replace('@', '\n@'); fit[k] = 'w'; } });
 var blob = await fillTemplate('JPC', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'JPC', photo: opts.photo}: null, { fit: { '履歴書': fit }, unmerge: { '履歴書': ['L71:R73', 'L74:R76'] }, merge: { '履歴書': ['L71:R76'] } });
 blob.peringatan = peringatan;
@@ -746,12 +794,24 @@ if (k.gabung) { tinggi[r] = 17 * k.gabung + 6; bungkus.push('A' + r, 'E' + r, 'G
 var pk = bersih(k.pekerjaan), tg = bersih(k.tinggal_bersama);
 map['H' + r] = pk + (tg? ((pk? '': '') + '（' + ((tg === 'Tinggal bersama' || tg === 'Ya')? '同居': '別居') + '）'): '');
 });
+/* posisi yang panjang: tinggikan baris bawahnya supaya muat dua-tiga baris */
+[20, 22, 26, 28, 30].forEach(function (r) {
+var e = String(map['E' + (r + 1)] || '');
+if (bungkus.indexOf('A' + r) < 0 && jumlahBaris(e, (16.9 * 5.25 - 6) / 9 * 0.94) > 1) tinggi[r + 1] = Math.min(48, 11 * jumlahBaris(e, (16.9 * 5.25 - 6) / 9 * 0.94) + 4);
+});
 var mot2 = susunMotivasi(p);
 if (mot2) map['A48'] = mot2;
 var sheets = {}; sheets['Sheet1'] = map;
 var fit = fitList({}, ['C6', 'C10', 'G10', 'A15', 'A16', 'A17', 'A20', 'A22', 'A26', 'A28', 'A30', 'E21', 'E23', 'E27', 'E29', 'E31']);
 fitList(fit, ['B4', 'A48', 'F8'], 'w');
 fitList(fit, bungkus, 'w');
+['A15', 'A16', 'A17'].forEach(function (c) { if (bungkus.indexOf(c) < 0) { var m = banyakBaris(map[c], 50.6, 32.2); if (m !== 's') fit[c] = m; } });
+[20, 22, 26, 28, 30].forEach(function (r) {
+if (bungkus.indexOf('A' + r) >= 0) return;
+var bawah = tinggi[r + 1] || 15.75;
+var m = banyakBaris(map['A' + r], 33.7, 15.75 + bawah); if (m !== 's') fit['A' + r] = m;
+var me = banyakBaris(map['E' + (r + 1)], 16.9, bawah); if (me !== 's') fit['E' + (r + 1)] = me;
+});
 var tanpaKolom = (p.sertifikat_lain || []).map(function (c) { return bersih(c.nama); }).filter(function (n) { return n && n !== bersih((simLain[0] || {}).nama); });
 if (tanpaKolom.length) peringatan.push(tanpaKolom.length + ' sertifikat lain tidak tercetak (format Jinzainesia tidak punya kolomnya)');
 var blob = await fillTemplate('JINZAINESIA', sheets, (opts && opts.photo)? { sheet: 'Sheet1', kind: 'Jinzainesia', photo: opts.photo}: null, { fit: { 'Sheet1': fit }, black: true, heights: { 'Sheet1': tinggi } });
@@ -847,7 +907,8 @@ fitList(fit, ['A9', 'A13', 'I21', 'I29'], 'w');
 for (var k = 4; k <= 19; k++) { fit['K' + k] = 's'; fit['C' + k] = 's'; }
 var fitI = { '履歴書': fit };
 for (var c = 16; c <= 34; c++) fit['C' + c] = 's';
-['K4','K5','K6','K7','K8','K10','K11','K14','K15','K16','K17','K18','K19'].forEach(function (k) { if (String(map[k] || '').indexOf('\n') >= 0) fit[k] = 'w'; });
+['K4','K5','K6','K7','K8','K10','K11','K14','K15','K16','K17','K18','K19'].forEach(function (k) { var m = banyakBaris(map[k], 69, 26.2); if (m !== 's') fit[k] = m; });
+for (var cc = 16; cc <= 34; cc++) { var mc = banyakBaris(map['C' + cc], 65, 26.2); if (mc !== 's') fit['C' + cc] = mc; }
 var blob = await fillTemplate('IPPS', sheets, (opts && opts.photo)? { sheet: '履歴書', kind: 'IPPS', photo: opts.photo}: null, { fit: { '履歴書': fit }, black: true, merge: { '履歴書': ['C2:E2', 'A8:E8', 'A12:E12'] } });
 blob.peringatan = peringatan;
 return blob;
