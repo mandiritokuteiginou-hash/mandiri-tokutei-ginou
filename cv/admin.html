@@ -122,6 +122,7 @@
 <script src="pdf.js"></script>
 <script src="mhlw-print.js"></script>
 <script src="mhlw-xlsx.js"></script>
+<script src="dokumen.js"></script>
 <script>
 var SUPABASE_CFG = { url: 'https://wqasnzrshrxgrfeaxtom.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndxYXNuenJzaHJ4Z3JmZWF4dG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NDQyMDYsImV4cCI6MjExMDMyMDIwNn0.bwxB0EosuETkOncXV26Lh4JpeN_frUPtJBmnURqSdq4' };
 var $ = function (id) { return document.getElementById(id); };
@@ -258,6 +259,24 @@ function ambilFoto() {
       return null;
     });
 }
+function ambilBerkas(path) {
+  var url = SUPABASE_CFG.url + '/storage/v1/object/cv-documents/' + String(path).split('/').map(encodeURIComponent).join('/');
+  return fetch(url, { headers: headers() }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); });
+}
+/* IPPS dan Tokuty punya tab dokumen: isi dengan unggahan kandidat. */
+function lampirkan(fmt, p, blob) {
+  if (!CVDokumen.ada(fmt)) return Promise.resolve(blob);
+  $('render-status').textContent = 'Menyiapkan ' + fmt + '… mengambil dokumen kandidat';
+  return CVDokumen.muat(fmt, p.dokumen, ambilBerkas).then(function (d) {
+    return CVDokumen.sisipkan(blob, fmt, d.gambar).then(function (baru) {
+      baru.peringatan = (baru.peringatan || []).concat(d.catatan);
+      return baru;
+    });
+  }).catch(function (e) {
+    blob.peringatan = (blob.peringatan || []).concat('tab dokumen gagal diisi (' + e.message + ')');
+    return blob;
+  });
+}
 var RENDER_FN = { 'IPPS': CVRender.renderIPPS, 'JPC': CVRender.renderJPC, 'Jinzainesia': CVRender.renderJinzainesia, 'MHLW': CVMhlwXlsx.render, 'Tokuty': CVRender.renderTokuty };
 document.querySelectorAll('[data-render]').forEach(function (b) {
   b.addEventListener('click', function () {
@@ -266,6 +285,8 @@ document.querySelectorAll('[data-render]').forEach(function (b) {
     $('render-status').textContent = 'Menyiapkan ' + fmt + '…';
     ambilFoto().then(function (foto) {
       return RENDER_FN[fmt](CVRender.jepang(current.payload), { photo: foto });
+    }).then(function (blob) {
+      return lampirkan(fmt, current.payload, blob);
     }).then(function (blob) {
       blob.peringatan = (blob.peringatan || []).concat(CVRender.belumJepang(current.payload));
       unduhBlob(blob, namaBerkas(fmt, 'xlsx'));
