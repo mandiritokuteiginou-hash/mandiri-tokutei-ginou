@@ -1,6 +1,6 @@
 {
  "snapshot": "2026-12-04",
- "snapshotLabel": "14 Desember 2026",
+ "snapshotLabel": "24 Desember 2026",
  "jobs": [
   {
    "bidang": "Konstruksi",
@@ -115,28 +115,6 @@
    "kyujin": "kyujin/k47.png",
    "poster": "poster/p47.png",
    "thumb": "poster/t47.webp"
-  },
-  {
-   "bidang": "Konstruksi",
-   "posisi": "Pekerja Konstruksi (Curtain Wall)",
-   "lokasi": "Tokyo — Chuo-ku",
-   "gaji": 255200,
-   "gajiLabel": "¥255.200/bln",
-   "kuota": "2",
-   "visa": "Tokutei Ginou 1",
-   "bahasa": "JLPT N3",
-   "ssw": "Konstruksi",
-   "usia": "25–33",
-   "syarat": [
-    "Laki-laki",
-    "Preferensi tertulis (bukan syarat): berpengalaman lembaran logam/panel disambut"
-   ],
-   "domisili": "kokunai",
-   "domLabel": "Khusus domisili Jepang (Kokunai)",
-   "free": true,
-   "kyujin": "kyujin/k48.png",
-   "poster": "poster/p48.png",
-   "thumb": "poster/t48.webp"
   },
   {
    "bidang": "Konstruksi",
