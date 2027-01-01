@@ -8,7 +8,7 @@
    - Lintas origin (mis. Supabase untuk /status/): tidak dicache sama sekali.
    - Halaman yang belum pernah dibuka saat offline -> /offline.html.
    Tanpa push notification, tanpa cache gambar penuh. */
-var CACHE = 'mtgi-shell-v1-f103';
+var CACHE = 'mtgi-shell-v1-f104';
 var CORE = [
   '/',
   '/index.html',
